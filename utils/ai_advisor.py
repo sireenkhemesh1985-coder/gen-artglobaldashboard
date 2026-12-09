@@ -267,6 +267,27 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
             "💡 **Pazarlama Sloganı:** *'2 Kez Uçmayın, Aylarca Beklemeyin: 17 Günde Express NGS ile Tek Seyahatte Embriyo Transferi'*."
         )
 
+    # 11.5 BLOG & İÇERİK SEO STRATEJİSİ
+    if any(k in q for k in ["blog", "makale", "içerik", "icerik", "seo", "yazı", "yazi"]):
+        return (
+            "### 📝 **GEN-ART Blog & İçerik SEO Stratejisi + Rakip Blog Özeti**\n\n"
+            "**Sektördeki Rakip Blogların Durumu:**\n"
+            "- **Bahçeci (`bahceci.com`):** Çok kategorili blog + uluslararası hastalar için *'IVF at Home'* hazırlık rehberiyle güçlü trafik çekiyor; ancak yerinde genetik lab ve 17 gün tek seyahat içeriği yok.\n"
+            "- **Memorial (`memorial.com.tr` & `tupbebek-genetik.com`):** Dev Sağlık Kütüphanesi ile tekrarlayan başarısızlık ve PGT aramalarında lider; ancak kurumsal dili mesafeli ve şeffaf tek-seyahat/maliyet karşılaştırması eksik.\n"
+            "- **Acıbadem (`acibadem.com.tr`):** *Beslenme, transfer sonrası yatış, Embriyoskop, RI Witness* gibi üst-huni semptom/güven aramalarını topluyor.\n"
+            "- **Anatolia (`anatoliatupbebek.com.tr`):** Ankara'da kanıta dayalı tıp (*etkinliği kanıtlanmamış tedaviler*) tonuyla güven kuruyor; ancak genetik testlerde muhafazakar ve Arapça/Azerice blogu zayıf.\n"
+            "- **Gürgan Clinic:** Kendi sitesinde düzenli blog SEO'su zayıf; trafik YouTube ve haber sitelerine dağılıyor.\n"
+            "- **Kıbrıs Merkezleri (`dunyaivf.com`, `cyprusivf.net`):** İngilizce/Almanca *IVF abroad* aramalarında agresif ama donasyon/cinsiyet seçimi algısıyla sınırlı.\n\n"
+            "---\n"
+            "### 👑 **GEN-ART'ın İlk 5 Öncelikli Blog Konusu (Rakiplerde Olmayan Altın Boşluk):**\n"
+            "1. **🇩🇪 Almanca/Türkçe:** *Almanya'da PGT-A Yasağı (Embryonenschutzgesetz) ve Ankara'da 17 Günde Express NGS ile Tek Seyahatte Taze Transfer*\n"
+            "2. **🇬🇧🇺🇸 İngilizce:** *Why Fly Twice for PGT-A? Single 17-Day Trip to Ankara with In-House Express NGS (Save €3,000+)*\n"
+            "3. **🇮🇶 Arapça:** *Akraba Evliliklerinde Talasemi & SMA İçin PGT-M + Bağdat/Erbil'den Ankara'ya 17 Günlük Rehber*\n"
+            "4. **🇦🇿 Azerice/Rusça:** *Bakıdan Ankaraya 2 Saatlıq Uçuşla Vizasız Genetik Testli (NGS) Süni Mayalanma*\n"
+            "5. **🇹🇷 Türkçe:** *Ankara mı İstanbul mu? Tüp Bebekte Kortizol, Trafik, Otel Maliyeti ve Yerinde Mikrogen Lab Farkı*\n\n"
+            "💡 **Detaylı 20 Makalelik Plan:** Modül 4 içindeki yeni **'📝 Blog & İçerik SEO (Rakip Analizi & Öneri)'** sekmesinden tüm rakip raporunu ve indirilebilir CSV yayın takvimini inceleyebilirsiniz."
+        )
+
     # 12. DEFAULT INTELLIGENT FALLBACK (General Questions)
     return (
         f"### 🤖 **GEN-ART Büyüme & Rekabet Danışmanı Değerlendirmesi**\n\n"

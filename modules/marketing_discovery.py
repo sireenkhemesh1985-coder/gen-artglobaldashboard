@@ -11,6 +11,7 @@ import plotly.graph_objects as go
 from config import THEME_COLORS, CLINICAL_SEGMENTS
 from utils.components import render_kpi_card
 from utils.ai_advisor import generate_marketing_ai_response
+from modules.blog_seo_strategy import render_blog_seo_strategy
 
 def render_html(html_str):
     """Renders HTML safely by stripping all leading whitespace from each line and removing blank lines to prevent markdown code block formatting"""
@@ -30,14 +31,15 @@ def render_marketing_discovery(filtered_leads, filtered_spend):
     </div>
     """)
 
-    tab_channel, tab_segments, tab_protocols, tab_lang, tab_why_ankara, tab_b2c, tab_b2b = st.tabs([
+    tab_channel, tab_segments, tab_protocols, tab_lang, tab_why_ankara, tab_b2c, tab_b2b, tab_blog_seo = st.tabs([
         "📢 Kanal & Kampanya Verimliliği (Attribution)",
         "🧬 Medikal Segment Analizi (Genetik, PGT, ICSI)",
         "📋 Klinik Tedavi Protokolleri (Excel)",
         "🗣️ Dil & Pazar Keşfi (Arapça, Rusça, İngilizce)",
         "🏛️ Neden Ankara? (GEN-ART vs. İstanbul)",
         "👨‍👩‍👧 B2C: Doğrudan Hasta & Çiftler Stratejisi",
-        "🏥 B2B: Kurumlar, Hastaneler, Klinikler & Doktorlar Stratejisi"
+        "🏥 B2B: Kurumlar, Hastaneler, Klinikler & Doktorlar Stratejisi",
+        "📝 Blog & İçerik SEO (Rakip Analizi & Öneri)"
     ])
 
     with tab_channel:
@@ -60,6 +62,9 @@ def render_marketing_discovery(filtered_leads, filtered_spend):
 
     with tab_b2b:
         render_b2b_marketing_playbook()
+
+    with tab_blog_seo:
+        render_blog_seo_strategy()
 
 def render_channel_performance(filtered_leads, filtered_spend):
     """Channel breakdown comparing spend, leads, consultations, and completed treatments.
