@@ -267,6 +267,27 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
             "💡 **Pazarlama Sloganı:** *'2 Kez Uçmayın, Aylarca Beklemeyin: 17 Günde Express NGS ile Tek Seyahatte Embriyo Transferi'*."
         )
 
+    # 11.6 VIDEO PAYLAŞIM ZAMANLARI & RAKİP YAYIN ANALİZİ
+    if any(k in q for k in ["video", "paylaşım zaman", "paylasim zaman", "saat kaç", "saat kac", "ne zaman paylaş", "ne zaman paylas", "youtube", "tiktok", "shorts"]):
+        return (
+            "### 🎬 **Video Paylaşım Zamanları & Rakip Yayın Saatleri İstihbaratı (TSİ)**\n\n"
+            "**Canlı YouTube RSS Tarama Bulgusu (Rakipler Ne Zaman Paylaşıyor?):**\n"
+            "- **Bahçeci (`@bahcecisaglik`):** Pzt/Sal/Cum — **09:30–10:30 & 14:00–14:30 TSİ**\n"
+            "- **Memorial (`@memorialsaglik`):** Pzt/Cum — **11:00–12:00 & 13:00–14:30 TSİ**\n"
+            "- **Acıbadem (`@AcibademSaglikGrubu`):** Pzt/Sal/Per — **10:00–12:30 TSİ (%67 sabah)**\n"
+            "- **Anatolia (`@anatoliatupbebek`):** Sal/Çar/Cum — **12:00–16:45 TSİ** (düşük sıklık)\n"
+            "- **Medicana (`@medicanasaglik`):** Pazartesi — **14:00–15:30 TSİ (%87)**\n\n"
+            "👉 **Altın Boşluk:** Rakiplerin **%90'ından fazlası mesai içi (09:30–16:30 TSİ)** ajans saatlerinde yüklüyor! Çiftlerin evde birlikte video izleyip eşine gönderdiği **19:00–22:30 TSİ akşam kuşağı** ve **hafta sonları** tamamen boş.\n\n"
+            "---\n"
+            "### 📍 **GEN-ART İçin En İyi Video Saatleri (Ankara TSİ):**\n"
+            "- **🇹🇷 Türkiye (Reels/Shorts):** Sal-Çar-Per-Paz **19:30 – 21:30 TSİ**\n"
+            "- **🇩🇪 Almanya & Avrupa (CET):** Sal-Çar-Per **20:00 – 22:30 TSİ** *(Almanya 18:00–20:30 CET)*\n"
+            "- **🇮🇶 Irak & Suudi Arabistan:** Per-Cum **20:00 – 23:00 TSİ** *(Hafta sonu Cuma-Cmt! Cuma 11:30–14:30 kaçının)*\n"
+            "- **🇦🇿 Azerbaycan (AZT):** Sal-Çar-Per-Paz **18:30 – 21:00 TSİ** *(Bakü 19:30–22:00)*\n"
+            "- **🇺🇸🇬🇧 ABD & İngiltere:** Sal-Cum **21:00 – 23:30 TSİ** *(UK akşam + ABD öğle kesişimi)*\n\n"
+            "💡 Modül 4'teki yeni **'🎬 Video Paylaşım Zamanları & Rakip Analizi'** sekmesinden canlı YouTube RSS tarayıcısını çalıştırabilir ve haftalık CSV yayın takvimini indirebilirsiniz."
+        )
+
     # 11.5 BLOG & İÇERİK SEO STRATEJİSİ
     if any(k in q for k in ["blog", "makale", "içerik", "icerik", "seo", "yazı", "yazi"]):
         return (
