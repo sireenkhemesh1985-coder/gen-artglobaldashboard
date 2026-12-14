@@ -411,8 +411,25 @@ def render_prearrival_tests():
             <div style="font-size: 13px; font-weight: 600; color: #18AEBB; margin-bottom: 4px;">
                 4. Genel Hematoloji:
             </div>
-            <ul style="font-size: 12px; color: #E2E8F0; line-height: 1.7;">
+            <ul style="font-size: 12px; color: #E2E8F0; line-height: 1.7; margin-bottom: 12px;">
                 <li><b>CBC (Tam Kan Sayımı):</b> Hemoglobin, trombosit ve enfeksiyon belirteçleri.</li>
+            </ul>
+
+            <div style="font-size: 13px; font-weight: 600; color: #18AEBB; margin-bottom: 4px;">
+                5. Jinekolojik Tarama &amp; Servikal Sürüntü:
+            </div>
+            <ul style="font-size: 12px; color: #E2E8F0; line-height: 1.7; margin-bottom: 12px;">
+                <li><b>Smear (Pap Smear):</b> Rahim ağzı hücresel tarama kontrolü.</li>
+                <li><b>Chlamydia Testi (Sürüntü):</b> Klamidya enfeksiyonu sürüntü taraması.</li>
+            </ul>
+
+            <div style="font-size: 13px; font-weight: 600; color: #18AEBB; margin-bottom: 4px;">
+                6. Gebelik Öncesi Enfeksiyon (TORCH IgM) Taraması:
+            </div>
+            <ul style="font-size: 12px; color: #E2E8F0; line-height: 1.7;">
+                <li><b>Rubella IgM:</b> Kızamıkçık aktif enfeksiyon kontrolü.</li>
+                <li><b>Toxoplasma IgM:</b> Toksoplazma aktif enfeksiyon kontrolü.</li>
+                <li><b>CMV IgM:</b> Sitomegalovirüs aktif enfeksiyon kontrolü.</li>
             </ul>
         </div>
         """)
