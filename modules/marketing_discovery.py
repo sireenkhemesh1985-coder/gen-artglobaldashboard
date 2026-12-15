@@ -13,6 +13,7 @@ from utils.components import render_kpi_card
 from utils.ai_advisor import generate_marketing_ai_response
 from modules.blog_seo_strategy import render_blog_seo_strategy
 from modules.video_timing_strategy import render_video_timing_strategy
+from modules.b2b_doctor_finder import render_b2b_doctor_finder
 
 def render_html(html_str):
     """Renders HTML safely by stripping all leading whitespace from each line and removing blank lines to prevent markdown code block formatting"""
@@ -1700,14 +1701,21 @@ def render_b2b_marketing_playbook():
     </div>
     """)
 
-    # 5 Sub-Tabs of the B2B Playbook
-    b_tab1, b_tab2, b_tab3, b_tab4, b_tab5 = st.tabs([
-        "🏛️ 1. Hedef Kurum Tipleri & Karar Vericiler",
-        "🤝 2. B2B İş Modelleri & Çözüm Ortaklığı",
-        "📦 3. Numune Transferi & Soğuk Zincir Lojistiği",
-        "💼 4. Hekimden Hekime (Dr-to-Dr) Outreach Taktikleri",
-        "📅 5. 30 - 60 - 90 Günlük B2B Eylem Planı"
+    # 6 Sub-Tabs of the B2B Playbook (Doctor & Hospital Finder FIRST!)
+    b_tab_finder, b_tab1, b_tab2, b_tab3, b_tab4, b_tab5 = st.tabs([
+        "🔍 1. Doktor, Hastane & Klinik Bulucu (Canlı Tarama & 22+ Rehber)",
+        "🏛️ 2. Hedef Kurum Tipleri & Karar Vericiler",
+        "🤝 3. B2B İş Modelleri & Çözüm Ortaklığı",
+        "📦 4. Numune Transferi & Soğuk Zincir Lojistiği",
+        "💼 5. Hekimden Hekime (Dr-to-Dr) Outreach Taktikleri",
+        "📅 6. 30 - 60 - 90 Günlük B2B Eylem Planı"
     ])
+
+    # =========================================================================
+    # B2B TAB 0 (FIRST): LIVE DOCTOR, HOSPITAL & CLINIC FINDER + DIRECTORY
+    # =========================================================================
+    with b_tab_finder:
+        render_b2b_doctor_finder()
 
     # =========================================================================
     # B2B TAB 1: STAKEHOLDERS & PERSONAS
