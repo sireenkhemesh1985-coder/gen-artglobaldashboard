@@ -8,6 +8,7 @@ import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
 from utils.components import render_kpi_card
+from utils.loss_voss_framework import render_loss_and_voss_section
 
 
 def _render_html(html_str: str):
@@ -652,3 +653,4 @@ def render_blog_seo_strategy():
             </div>
         </div>
         """)
+        render_loss_and_voss_section(channel="blog", key_prefix="blog_lv")

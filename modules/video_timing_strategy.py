@@ -13,6 +13,7 @@ import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
 from utils.components import render_kpi_card
+from utils.loss_voss_framework import render_loss_and_voss_section
 
 
 def _render_html(html_str: str):
@@ -997,3 +998,4 @@ def render_video_timing_strategy():
             </div>
         </div>
         """)
+        render_loss_and_voss_section(channel="video", key_prefix="video_lv")
