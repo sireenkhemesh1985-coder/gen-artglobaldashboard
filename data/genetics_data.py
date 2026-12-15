@@ -609,3 +609,137 @@ DEFAULT_B2B_PARTNERS = [
         "priority": "Orta"
     }
 ]
+
+
+# Reference Major IVF, Women's Health & Oncology Hospitals for Remaining Excel & Key Global Countries
+# Note: Only real public reference hospital/university names are listed; no fictional doctor names or phone numbers are fabricated.
+EXTRA_GLOBAL_REFERENCE_CENTERS = [
+    ("United States", "New York / Boston", "NYU Langone Fertility Center & Dana-Farber Referral Network", "Akademik IVF & Onkoloji Merkezi", "IVF, PGT-A & Üreme Genetiği", "ABD'de $18k-$25k IVF maliyetine karşı GEN-ART 17 gün Express NGS arbitrajı (Excel: 77 vaka)."),
+    ("France", "Paris", "Hôpital Cochin (AP-HP) — Centre AMP / Gynécologie", "Üniversite Hastanesi & IVF Merkezi", "Kadın Doğum, IVF & Genetik", "Fransa'da PGT-A yasak/kısıtlı (Excel: 50 vaka). Fransız/Türk hekim yönlendirmesi."),
+    ("Netherlands", "Amsterdam", "Amsterdam UMC — Center for Reproductive Medicine", "Üniversite Hastanesi", "Üreme Tıbbı & Embriyoloji", "Hollanda'da bekleme listeleri uzun ve PGT-A sınırlı (Excel: 45 vaka)."),
+    ("Sweden", "Stockholm", "Karolinska University Hospital — Reproductive Medicine", "Üniversite Hastanesi & Genetik", "IVF, Onkofertilite & Genetik", "İsveç'te ileri yaş & PGT-A kısıtlamaları nedeniyle Ankara'ya yüksek talep (Excel: 25 vaka)."),
+    ("Austria", "Viyana", "AKH Wien — Universitätsklinik für Frauenheilkunde", "Üniversite Hastanesi", "Kadın Doğum, IVF & Genetik", "Avusturya'da sıkı embriyo yasası nedeniyle genetik IVF arayan çiftler (Excel: 25 vaka)."),
+    ("Australia", "Sydney / Melbourne", "Royal Prince Alfred Hospital — Fertility & Genetics", "Referans Hastane & IVF", "Üreme Sağlığı & Genetik", "Yüksek yerel IVF maliyetine karşı Türkiye sağlık turizmi (Excel: 19 vaka)."),
+    ("Canada", "Toronto", "Mount Sinai Fertility — University of Toronto", "Üniversite Bağlı IVF Merkezi", "IVF, PGT & Androloji", "Kanada'da vizesiz seyahat kolaylığı + yüksek yerel PGT maliyeti (Excel: 15 vaka)."),
+    ("Cyprus", "Lefkoşa", "Yakın Doğu Üniversitesi Hastanesi — Kadın Doğum & Genetik", "Üniversite Hastanesi", "Kadın Doğum & Moleküler Genetik", "KKTC'den ileri moleküler onkoloji & genetik panel iş birliği (Excel: 13 vaka)."),
+    ("Somalia", "Mogadişu", "Recep Tayyip Erdoğan Eğitim ve Araştırma Hastanesi (Mogadişu)", "Eğitim & Araştırma Hastanesi", "Kadın Doğum, Üroloji & Onkoloji", "Türkiye sağlık köprüsü; ileri IVF/genetik vakalarının Ankara sevki (Excel: 13 vaka)."),
+    ("Djibouti", "Cibuti", "Hôpital Général Peltier — Maternité & Gynécologie", "Ulusal Referans Hastane", "Kadın Doğum & İnfertilite", "Yerel IVF/genetik altyapısı kısıtlı; Ankara'ya doğrudan vaka sevki (Excel: 12 vaka)."),
+    ("Norway", "Oslo", "Oslo University Hospital (Rikshospitalet) — Reproductive Medicine", "Üniversite Hastanesi", "Üreme Tıbbı & Genetik", "Norveç'te katı PGT mevzuatı nedeniyle uluslararası sevk potansiyeli (Excel: 10 vaka)."),
+    ("Albania", "Tiran", "SUOGJ Koço Gliozheni & Özel Tiran IVF Klinikleri", "Kadın Doğum Hastanesi & IVF", "Kadın Doğum, IVF & Androloji", "Balkanlar'dan hızlı uçuş ve vizesiz giriş; outsource PGT-A/M fırsatı (Excel: 9 vaka)."),
+    ("Bulgaria", "Sofya", "Nadezhda Women's Health Hospital Sofia", "Özel Kadın Sağlığı & IVF Hastanesi", "IVF, Embriyoloji & Genetik", "Sofya'dan kolay erişim ve Mikrogen NGS dış lab iş birliği (Excel: 9 vaka)."),
+    ("Italy", "Roma / Milano", "Policlinico Universitario A. Gemelli — Ginecologia & Genetica", "Üniversite Hastanesi", "Üreme Tıbbı & Onkoloji", "İtalya'da ileri yaş & PGT-M arayan hastalar için Ankara alternatifi (Excel: 9 vaka)."),
+    ("Russia", "Moskova", "Kulakov National Medical Research Center for OB/GYN", "Ulusal Araştırma Merkezi", "IVF, Embriyoloji & Genetik", "Rusça konuşan koordinatör & ileri NGS/WES iş birliği (Excel: 9 vaka)."),
+    ("Guinea", "Konakri", "CHU Donka — Service de Gynécologie-Obstétrique", "Üniversite Hastanesi", "Kadın Doğum & İnfertilite", "Batı Afrika'da ileri IVF & genetik merkezi eksikliği (Excel: 7 vaka)."),
+    ("Belgium", "Brüksel", "UZ Brussel — Centre for Reproductive Medicine (Brussels IVF)", "Akademik IVF Merkezi", "Üreme Genetiği & Androloji", "Avrupa gurbetçi & ikinci görüş vakaları (Excel: 6 vaka)."),
+    ("Kyrgyzstan", "Bişkek", "National Center of Maternity & Childhood Care (Bişkek)", "Ulusal Referans Merkezi", "Kadın Doğum, IVF & Onkoloji", "Vizesiz erişim; Mikrogen NGS dış lab & hekim sevki (Excel: 6 vaka)."),
+    ("Syria", "Şam / Halep", "Özel Kadın Doğum, İnfertilite & Androloji Klinikleri", "Özel Klinik Ağı", "IVF, Androloji & Genetik", "Arapça koordinatörlük & ileri PGT-M / Mikro-TESE sevki (Excel: 6 vaka)."),
+    ("Switzerland", "Zürih", "Universitätsspital Zürich — Reproduktions-Endokrinologie", "Üniversite Hastanesi", "Üreme Tıbbı & Genetik", "İsviçre'de €10k+ IVF maliyetine karşı %60 avantajlı Ankara paketi (Excel: 5 vaka)."),
+    ("Kuwait", "Kuveyt", "Al-Sabah Maternity Hospital & Royale Hayat IVF", "Referans & Özel IVF Hastanesi", "IVF, PGT-M & Androloji", "Kuveyt'ten vizesiz erişim; akraba evliliği PGT-M / HLA talebi yüksek (Excel: 5 vaka)."),
+    ("Ireland", "Dublin", "Merrion Fertility Clinic — National Maternity Hospital", "Akademik Bağlı IVF Merkezi", "IVF & Genetik", "İrlanda'da yüksek tedavi maliyeti; İngilizce 17 gün Express NGS (Excel: 4 vaka)."),
+    ("North Macedonia", "Üsküp", "University Clinic for Gynecology & Obstetrics Skopje", "Üniversite Hastanesi", "Kadın Doğum, IVF & Genetik", "Vizesiz Balkan pazarı; outsource PGT-A ve çapraz sevk (Excel: 4 vaka)."),
+    ("Afghanistan", "Kabil", "French Medical Institute for Mothers & Children (FMIC)", "Özel Referans Hastane", "Kadın Doğum & Genetik", "Bölgesel ileri infertilite & onkoloji sevkiyatı (Excel: 3 vaka)."),
+    ("Chad", "Encemine", "Hôpital de la Mère et de l'Enfant N'Djamena", "Ulusal Kadın-Çocuk Hastanesi", "Kadın Doğum & İnfertilite", "Yerel IVF/genetik altyapı eksikliği nedeniyle Ankara sevki (Excel: 3 vaka)."),
+    ("Kosovo", "Priştine", "University Clinical Center of Kosovo (UCCK) — Gynecology", "Üniversite Klinik Merkezi", "Kadın Doğum, IVF & Genetik", "Vizesiz giriş & Türkçe/Arnavutça hekim ağı; Bahçeci'ye güçlü Ankara alternatifi (Excel: 3 vaka)."),
+    ("Nigeria", "Lagos / Abuja", "Nordica Fertility Centre & Lagos University Teaching Hospital", "Özel IVF & Üniversite Hastanesi", "IVF, Orak Hücre PGT-M & Androloji", "Orak hücreli anemi (Sickle Cell) için PGT-M + Mikrogen NGS talebi çok yüksek (Excel: 3 vaka)."),
+    ("Oman", "Maskat", "Sultan Qaboos University Hospital — OB/GYN & Genetics", "Üniversite Hastanesi", "IVF, Talasemi PGT-M & Onkoloji", "Umman vizesiz; Talasemi & tek gen PGT-M dış lab/hasta sevki (Excel: 3 vaka)."),
+    ("Denmark", "Kopenhag", "Rigshospitalet — Fertility Clinic Copenhagen", "Üniversite Hastanesi", "Üreme Tıbbı & Genetik", "İskandinavya'da PGT-A sınırlamalarına karşı Ankara Express NGS (Excel: 2 vaka)."),
+    ("Palestine", "Ramallah / Kudüs", "Augusta Victoria Hospital & Razan Medical Center (IVF)", "Referans Onkoloji & IVF Merkezi", "IVF, PGT-M & Onkoloji", "Arapça koordinatörlük, PGT-M ve onkoloji NGS dış lab desteği (Excel: 2 vaka)."),
+    ("India", "Yeni Delhi / Mumbai", "AIIMS & Nova IVF Fertility Network", "Akademik & Zincir IVF", "Üreme Genetiği & Onkoloji", "Niş ileri genetik (PGT-HLA / WES) uluslararası ikinci görüş (Excel: 2 vaka)."),
+    ("Spain", "Madrid / Barselona", "Hospital Clínic de Barcelona — Assisted Reproduction", "Üniversite Hastanesi", "IVF & Genetik", "Uluslararası akademik iş birliği ve hasta yönlendirmesi (Excel: 2 vaka)."),
+    ("Poland", "Varşova", "Invicta Fertility Clinic & Warsaw Medical University", "IVF & Genetik Merkezi", "IVF, Embriyoloji & Genetik", "Vizesiz AB pazarı; karmaşık PGT-M / tekrarlayan başarısızlık sevki (Excel: 2 vaka)."),
+    ("Singapore", "Singapur", "KK Women's and Children's Hospital (KKH)", "Ulusal Kadın-Çocuk Hastanesi", "Üreme Tıbbı & Genetik", "Asya-Pasifik üst segment akademik & ikinci görüş ağı (Excel: 2 vaka)."),
+    ("South Africa", "Johannesburg / Cape Town", "Groote Schuur Hospital & Vitalab Fertility Clinic", "Akademik & Özel IVF", "IVF & Moleküler Genetik", "Afrika kıtası referans merkezleriyle NGS / PGT-M ortaklığı (Excel: 1 vaka)."),
+    ("Iran", "Tahran / Tebriz", "Royan Institute for Reproductive Biomedicine", "Üreme Araştırma Enstitüsü", "IVF, Androloji & Genetik", "Vizesiz komşu pazar; ileri NGS/kanser panelleri & ikinci görüş (Excel: 1 vaka)."),
+    ("Lebanon", "Beyrut", "AUBMC (American University of Beirut Medical Center)", "Üniversite Hastanesi", "IVF, Onkoloji & Genetik", "Vizesiz giriş; yüksek eğitimli hekim ağıyla Mikrogen dış lab iş birliği (Excel: 1 vaka)."),
+    ("Luxembourg", "Lüksemburg", "Centre Hospitalier de Luxembourg (CHL) — PMA", "Ulusal Referans Hastane", "Üreme Tıbbı & Genetik", "Yüksek gelirli AB pazarı; kimlikle giriş ve 17 gün Express NGS (Excel: 1 vaka)."),
+    ("Mauritania", "Nuakşot", "Centre Hospitalier Mère et Enfant Nouakchott", "Ulusal Kadın-Çocuk Hastanesi", "Kadın Doğum & İnfertilite", "Frankofon/Arapça hasta & hekim sevki (Excel: 1 vaka)."),
+    ("Pakistan", "Karaçi / Lahor", "Aga Khan University Hospital — OB/GYN & Oncology", "Akredite Üniversite Hastanesi", "IVF, Talasemi PGT-M & Onkoloji", "Yüksek Talasemi taşıyıcılığı; PGT-M ve kanser NGS dış lab iş birliği (Excel: 1 vaka)."),
+    ("Solomon Islands", "Honiara", "National Referral Hospital Honiara", "Ulusal Referans Hastane", "Kadın Sağlığı & Genel Tıp", "Pasifik uluslararası hasta ağı (Excel: 1 vaka)."),
+    ("Tanzania", "Darüsselam", "Muhimbili National Hospital — OB/GYN & Oncology", "Ulusal Referans Hastane", "Kadın Doğum, Onkoloji & Genetik", "Doğu Afrika'dan Ankara'ya ileri IVF & kanser paneli sevki (Excel: 1 vaka)."),
+    ("Zimbabwe", "Harare", "Parirenyatwa Group of Hospitals & Harare Fertility Clinics", "Referans Hastane & IVF", "Kadın Doğum & İnfertilite", "Güney Afrika bölgesi uluslararası sevk ağı (Excel: 1 vaka)."),
+    ("Qatar", "Doha", "Sidra Medicine & Hamad Medical Corporation — IVF / Genetics", "Akademik Referans Hastane", "IVF, PGT-M, PGT-HLA & Onkoloji", "Katar vizesiz; yüksek gelirli Körfez hastaları ve nadir tek gen PGT-M/HLA iş birliği."),
+    ("Algeria", "Cezayir", "CHU Mustapha Pacha & Özel Cezayir IVF Klinikleri", "Üniversite Hastanesi & IVF", "Kadın Doğum, IVF & Androloji", "Kuzey Afrika yüksek hacimli pazar; Arapça/Fransızca koordinatör & ST-0625 vize desteği."),
+    ("Morocco", "Kazablanka / Rabat", "CHU Ibn Rochd & Özel Fas IVF Merkezleri", "Üniversite Hastanesi & IVF", "IVF, Androloji & Genetik", "Vizesiz Kuzey Afrika pazarı; ileri PGT ve Mikro-TESE yönlendirmesi."),
+    ("Tunisia", "Tunus", "Centre de Maternité de Tunis & Özel IVF Klinikleri", "Referans Hastane & IVF", "Kadın Doğum & Üreme Genetiği", "Vizesiz erişim; Mikrogen NGS dış lab & onkoloji paneli iş birliği."),
+    ("Greece", "Atina / Selanik", "Alexandra Hospital & Özel Yunanistan IVF Klinikleri", "Referans Hastane & IVF", "IVF & Onkoloji Genetiği", "Komşu AB pazarı; onkoloji genomik profilleme ve PGT-M iş birliği."),
+    ("Romania", "Bükreş", "Spitalul Clinic Filantropia & Özel Bükreş IVF Klinikleri", "Kadın Doğum Hastanesi & IVF", "IVF, Embriyoloji & Genetik", "Vizesiz Balkan/AB pazarı; 17 gün Express NGS ve dış lab protokolü."),
+]
+
+
+def get_all_world_b2b_partners():
+    """Returns a complete, honest B2B Hospital/Clinic/Doctor Discovery Directory covering ALL 195 world countries:
+    1) Original 22 detailed reference oncology/hospital records (14 countries)
+    2) 49 major reference IVF/oncology hospital entries for all remaining Excel & priority markets
+    3) Live X-Ray & Google Maps B2B discovery rows for all remaining world countries (reaching all 195 UN countries)
+    """
+    from urllib.parse import quote_plus
+    from data.travel_data_loader import get_full_travel_dataframe
+
+    records = [dict(p) for p in DEFAULT_B2B_PARTNERS]
+    covered_countries = set(p["country"] for p in records)
+
+    # Add curated real reference hospitals for Excel & key markets
+    for idx, (country, city, inst, itype, spec, minfo) in enumerate(EXTRA_GLOBAL_REFERENCE_CENTERS, 1):
+        q_li = quote_plus(f'site:linkedin.com/in ("OBGYN" OR "IVF" OR "Fertility" OR "Oncologist") "{country}"')
+        q_maps = quote_plus(f'IVF Fertility Oncology Hospital {city} {country}')
+        records.append({
+            "id": f"GLB-{idx:02d}",
+            "country": country,
+            "city": city,
+            "institution_name": inst,
+            "institution_type": itype,
+            "contact_name": "Bölüm Başkanlığı / Canlı LinkedIn Taraması",
+            "title": "IVF / Kadın Doğum / Onkoloji Karar Verici",
+            "specialty": spec,
+            "phone": "Google Haritalar / Kurum Web",
+            "email": "Canlı Tarama ile Doğrulanacak",
+            "linkedin_url": f"https://www.google.com/search?q={q_li}",
+            "website": f"https://www.google.com/maps/search/{q_maps}",
+            "market_info": minfo,
+            "status": "Referans Kurum (B2B Tarama Hazır)",
+            "sample_logistics": "IATA 650 / Kurumsal Planlama",
+            "priority": "Çok Yüksek" if "Excel:" in minfo else "Yüksek"
+        })
+        covered_countries.add(country)
+
+    # Fill all remaining countries from the 195-country world list
+    try:
+        travel_df = get_full_travel_dataframe()
+        excel_map = dict(zip(travel_df["country"], travel_df["excel_patients"]))
+        for _, row in travel_df.iterrows():
+            c_name = row["country"]
+            if c_name in covered_countries:
+                continue
+            reg = row.get("region", "International")
+            ex_cnt = int(row.get("excel_patients", 0))
+            q_li = quote_plus(f'site:linkedin.com/in ("OBGYN" OR "Gynecologist" OR "IVF" OR "Fertility" OR "Oncologist") "{c_name}"')
+            q_maps = quote_plus(f'IVF Fertility Gynecology Oncology Hospital {c_name}')
+            records.append({
+                "id": f"WLD-{len(records)+1:03d}",
+                "country": c_name,
+                "city": "Başkent / Büyük Şehirler",
+                "institution_name": f"{c_name} — IVF, Kadın Doğum & Onkoloji Merkezleri (Canlı Tarama)",
+                "institution_type": "Ülke B2B Tarama Havuzu",
+                "contact_name": "Canlı LinkedIn & Google Haritalar Taraması",
+                "title": "Hekim / Klinik Direktörü Adayları",
+                "specialty": "IVF, Kadın Doğum, Androloji & Onkoloji",
+                "phone": "Google Haritalar Üzerinden",
+                "email": "Canlı Tarama ile Bulunacak",
+                "linkedin_url": f"https://www.google.com/search?q={q_li}",
+                "website": f"https://www.google.com/maps/search/{q_maps}",
+                "market_info": f"Bölge: {reg}. {c_name} pazarında doktor, klinik ve hastane keşfi için tek tıkla canlı LinkedIn X-Ray ve Google Haritalar taraması hazırdır.",
+                "status": "B2B Tarama Hazır (Canlı Arama Linki)",
+                "sample_logistics": "IATA 650 / Talep Üzerine",
+                "priority": "Yüksek" if ex_cnt > 0 else "Standart"
+            })
+            covered_countries.add(c_name)
+
+        # Attach excel_patients for smart sorting (GEN-ART's top markets always appear first!)
+        for r in records:
+            r["excel_patients"] = int(excel_map.get(r["country"], 0))
+        records.sort(key=lambda x: (-x["excel_patients"], 0 if "Tarama Havuzu" not in x["institution_type"] else 1, x["country"]))
+    except Exception:
+        for r in records:
+            r.setdefault("excel_patients", 0)
+
+    return records

@@ -12,7 +12,7 @@ Features:
 import streamlit as st
 import pandas as pd
 import io
-from data.genetics_data import DEFAULT_GENETIC_TESTS, DEFAULT_B2B_PARTNERS
+from data.genetics_data import DEFAULT_GENETIC_TESTS, DEFAULT_B2B_PARTNERS, get_all_world_b2b_partners
 from utils.components import render_kpi_card
 
 def render_html(html_str):
@@ -22,11 +22,11 @@ def render_html(html_str):
     st.markdown(cleaned, unsafe_allow_html=True)
 
 def init_genetics_session_state():
-    """Initializes session state for genetic tests and partner pipeline"""
+    """Initializes session state for genetic tests and full 195-country partner pipeline"""
     if "genetic_tests_db" not in st.session_state:
         st.session_state["genetic_tests_db"] = DEFAULT_GENETIC_TESTS.copy()
-    if "b2b_partners_db" not in st.session_state:
-        st.session_state["b2b_partners_db"] = DEFAULT_B2B_PARTNERS.copy()
+    if "b2b_partners_db" not in st.session_state or len(st.session_state["b2b_partners_db"]) < 100:
+        st.session_state["b2b_partners_db"] = get_all_world_b2b_partners()
 
 def render_genetics_oncology():
     """Main renderer for Genetic & Oncology Market Analysis Module"""

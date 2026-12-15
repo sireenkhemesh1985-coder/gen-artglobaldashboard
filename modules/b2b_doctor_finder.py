@@ -10,7 +10,8 @@ Integrates:
 from urllib.parse import quote_plus
 import streamlit as st
 import pandas as pd
-from data.genetics_data import DEFAULT_B2B_PARTNERS
+from data.genetics_data import DEFAULT_B2B_PARTNERS, get_all_world_b2b_partners
+from data.travel_data_loader import get_full_travel_dataframe
 from utils.components import render_kpi_card
 
 
@@ -120,48 +121,88 @@ SPECIALTY_PROFILES = {
 
 
 def render_b2b_doctor_finder():
-    """Renders the integrated Doctor, Hospital & Clinic Finder + Live Synced Directory + Market Expansion Playbook."""
-    # Ensure shared session state with Module 9 is initialized
-    if "b2b_partners_db" not in st.session_state:
-        st.session_state["b2b_partners_db"] = DEFAULT_B2B_PARTNERS.copy()
+    """Renders the integrated Doctor, Hospital & Clinic Finder + Live Synced 195-Country Directory + Market Expansion Playbook."""
+    # Ensure shared session state with Module 9 includes ALL 195 world countries
+    if "b2b_partners_db" not in st.session_state or len(st.session_state["b2b_partners_db"]) < 100:
+        st.session_state["b2b_partners_db"] = get_all_world_b2b_partners()
     partners_db = st.session_state["b2b_partners_db"]
 
-    _render_html("""
+    travel_df = get_full_travel_dataframe()
+    total_world_countries = len(travel_df)
+    total_unique_in_db = len(set(p["country"] for p in partners_db))
+
+    _render_html(f"""
     <div style="background: linear-gradient(135deg, rgba(9, 34, 43, 0.95), rgba(14, 47, 59, 0.92)); border: 1.5px solid #00F0FF; border-radius: 12px; padding: 16px 20px; margin-bottom: 14px;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
             <span style="font-size: 16px; font-weight: 800; color: #00F0FF;">
-                🔍 Canlı Doktor, Hastane, Klinik &amp; Laboratuvar Bulma Motoru (Pazar Genişletme Merkezi)
+                🔍 Canlı Doktor, Hastane, Klinik &amp; Laboratuvar Bulma Motoru — Tüm Dünya ({total_world_countries} Ülke)
             </span>
             <span style="background: rgba(16, 185, 129, 0.2); border: 1px solid #10B981; color: #6EE7B7; font-size: 11px; padding: 3px 10px; border-radius: 6px; font-weight: 700;">
-                Sellbird B2B X-Ray + Modül 9 Canlı Senkronize (22+ Kurum)
+                Sellbird B2B X-Ray + Modül 9 Canlı Senkronize ({total_unique_in_db} Ülke • {len(partners_db)} Kayıt)
             </span>
         </div>
         <div style="font-size: 12.5px; color: #E2E8F0; line-height: 1.6;">
-            Ücretli Apollo/Sales Navigator araçlarına gerek kalmadan hedef ülkelerdeki <b>Kadın Doğum Uzmanları, IVF Direktörleri, Embriyologlar, Ürologlar, Onkologlar ve Hastaneleri</b> tek tıkla canlı olarak bulun; bulduğunuz hekimleri doğrudan GEN-ART havuzuna kaydedin ve <b>LinkedIn (<code>company/genart-global</code>) + E-posta</b> üzerinden ilk teması başlatın.
+            Ücretli Apollo/Sales Navigator araçlarına gerek kalmadan <b>dünyadaki tüm {total_world_countries} ülkede</b> <b>Kadın Doğum Uzmanları, IVF Direktörleri, Embriyologlar, Ürologlar, Onkologlar ve Hastaneleri</b> tek tıkla canlı olarak bulun; bulduğunuz hekimleri doğrudan GEN-ART havuzuna kaydedin ve <b>LinkedIn (<code>company/genart-global</code>) + E-posta</b> üzerinden ilk teması başlatın.
         </div>
     </div>
     """)
 
     # =========================================================================
-    # SECTION 1: 1-CLICK LIVE DOCTOR & HOSPITAL FINDER (X-RAY ENGINE)
+    # SECTION 1: 1-CLICK LIVE DOCTOR & HOSPITAL FINDER (ALL 195 WORLD COUNTRIES!)
     # =========================================================================
-    f1, f2, f3 = st.columns([1.2, 1.2, 0.9])
+    # Build complete 195-country list (GEN-ART Excel countries pinned first with case counts, then all remaining world countries)
+    world_country_options = []
+    country_meta_lookup = {}
+    excel_rows = travel_df[travel_df["excel_patients"] > 0].sort_values(by=["excel_patients", "country"], ascending=[False, True])
+    other_rows = travel_df[travel_df["excel_patients"] == 0].sort_values(by="country", ascending=True)
+
+    for _, r in excel_rows.iterrows():
+        c_en = r["country"]
+        cnt = int(r["excel_patients"])
+        lbl = f"⭐ {c_en} ({cnt} Excel Vaka — {r['region']})"
+        world_country_options.append(lbl)
+        country_meta_lookup[lbl] = {"en": c_en, "region": r["region"], "excel": cnt}
+
+    for _, r in other_rows.iterrows():
+        c_en = r["country"]
+        lbl = f"🌐 {c_en} ({r['region']})"
+        world_country_options.append(lbl)
+        country_meta_lookup[lbl] = {"en": c_en, "region": r["region"], "excel": 0}
+
+    # Helper to fetch rich regional hints if country belongs to one of the priority playbooks
+    def _get_market_hint(c_en, region):
+        for k, v in TARGET_MARKETS_B2B.items():
+            if c_en.lower() in v["en_loc"].lower():
+                return v
+        return {
+            "en_loc": c_en,
+            "cities": [],
+            "local_terms": "IVF OR Fertility OR Gynecology OR Oncology OR Genetics",
+            "why": f"{c_en} ({region}) pazarında yerel PGT/NGS veya ileri androloji altyapısı kısıtlı olan klinikler için GEN-ART Ankara ST-0625 ve Mikrogen Genetik güçlü bir referans merkezidir.",
+            "best_offer": "Outsource Mikrogen NGS/PGT-M (7–10 iş günü) veya Hasta Sadakat Garantili Çapraz Sevk (17 Gün Express NGS)."
+        }
+
+    f1, f2, f3 = st.columns([1.3, 1.2, 0.9])
     with f1:
-        sel_market = st.selectbox("🌍 1. Hedef Ülke / Bölge Seçin:", list(TARGET_MARKETS_B2B.keys()), index=0, key="b2b_finder_mkt")
-    mkt_info = TARGET_MARKETS_B2B[sel_market]
+        sel_country_lbl = st.selectbox(f"🌍 1. Hedef Ülke Seçin (Tüm {total_world_countries} Dünya Ülkesi):", world_country_options, index=0, key="b2b_finder_world_country")
+    c_meta = country_meta_lookup[sel_country_lbl]
+    c_en_sel = c_meta["en"]
+    mkt_info = _get_market_hint(c_en_sel, c_meta["region"])
+
     with f2:
         sel_spec = st.selectbox("👨‍⚕️ 2. Ulaşmak İstediğiniz Doktor / Kurum Tipi:", list(SPECIALTY_PROFILES.keys()), index=0, key="b2b_finder_spec")
     with f3:
-        sel_city = st.selectbox("📍 3. Şehir Odakla:", ["Tüm Şehirler"] + mkt_info["cities"], index=0, key="b2b_finder_city")
+        city_opts = ["Tüm Ülke"] + mkt_info.get("cities", [])
+        sel_city = st.selectbox("📍 3. Şehir Odakla:", city_opts, index=0, key="b2b_finder_city")
 
     c_extra1, c_extra2 = st.columns([1.5, 1.5])
     with c_extra1:
-        custom_city = st.text_input("✏️ Veya Özel Şehir / Ülke Yazın (Opsiyonel):", placeholder="Örn: Stuttgart, Basra, Amman, Londra...", key="b2b_finder_custom_city")
+        custom_city = st.text_input("✏️ Veya Özel Şehir Yazın (Opsiyonel):", placeholder=f"Örn: {c_en_sel} başkenti veya hedef şehir...", key="b2b_finder_custom_city")
     with c_extra2:
         extra_kw = st.text_input("🔎 Ek Anahtar Kelime (Opsiyonel):", placeholder="Örn: Turkish, PGT, Oncology, Private Clinic...", key="b2b_finder_extra_kw")
 
     spec_info = SPECIALTY_PROFILES[sel_spec]
-    loc_str = custom_city.strip() if custom_city.strip() else (sel_city if sel_city != "Tüm Şehirler" else mkt_info["en_loc"])
+    loc_str = custom_city.strip() if custom_city.strip() else (sel_city if sel_city != "Tüm Ülke" else c_en_sel)
     kw_part = f' "{extra_kw.strip()}"' if extra_kw.strip() else ""
 
     # Build 5 Live High-Precision Prospecting Queries
@@ -212,7 +253,7 @@ def render_b2b_doctor_finder():
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; line-height: 1.55;">
             <div style="background: rgba(9, 34, 43, 0.7); padding: 10px 12px; border-radius: 8px; border-left: 3px solid #00F0FF; color: #E2E8F0;">
-                <b style="color:#00F0FF;">🎯 Bu Pazarda Neden Fırsat Var?</b><br/>{mkt_info['why']}
+                <b style="color:#00F0FF;">🎯 {c_en_sel} Pazarında Neden Fırsat Var?</b><br/>{mkt_info['why']}
             </div>
             <div style="background: rgba(9, 34, 43, 0.7); padding: 10px 12px; border-radius: 8px; border-left: 3px solid #10B981; color: #ECFDF5;">
                 <b style="color:#34D399;">🤝 Hekimi İkna Eden 1 Numaralı Teklif ({spec_info['email_hook']}):</b><br/>{mkt_info['best_offer']}
@@ -227,7 +268,7 @@ def render_b2b_doctor_finder():
         with s_c1:
             st.markdown("**💼 LinkedIn Warm-Up & Bağlantı Dizisi (`company/genart-global`)**")
             st.code(f"""ADIM 1 (Bağlantı İsteği — Satış Yapmadan, <300 karakter):
-"Hello Dr. [Soyadı] — I noticed your work in reproductive medicine/genetics in {loc_str}. We run GEN-ART IVF & Mikrogen Genetics Center in Ankara and love connecting with senior peers across {mkt_info['en_loc']}. Would be glad to connect."
+"Hello Dr. [Soyadı] — I noticed your work in reproductive medicine/genetics in {loc_str}. We run GEN-ART IVF & Mikrogen Genetics Center in Ankara and love connecting with senior peers across {c_en_sel}. Would be glad to connect."
 
 ADIM 2 (Bağlantı Kabulünden 2 Gün Sonra — Kısa Soru, Link Yok):
 "Thanks for connecting, Dr. [Soyadı]! Quick peer question: for patients in {loc_str} who need rapid PGT-A/PGT-M (NGS) or complex male infertility support, how are you currently managing turnaround times?"
@@ -242,7 +283,7 @@ Dr. [Soyadı],
 
 Saw your clinic's focus on fertility/women's health in {loc_str}.
 
-Many doctors we speak with in {mkt_info['en_loc']} run into the same bottleneck: sending embryo biopsies or cancer genetics samples abroad takes 3–4 weeks, or referring IVF patients means losing prenatal follow-up.
+Many doctors we speak with in {c_en_sel} run into the same bottleneck: sending embryo biopsies or cancer genetics samples abroad takes 3–4 weeks, or referring IVF patients means losing prenatal follow-up.
 
 At GEN-ART & Mikrogen Genetics Center (Ankara, Ministry Licensed ST-0625), we work strictly on a doctor-to-doctor basis:
 - Outsource NGS / PGT-A / PGT-M / Oncology panels (7–10 business days, IATA 650 courier)
@@ -258,45 +299,65 @@ LinkedIn: linkedin.com/company/genart-global | Web: genart.com.tr""", language="
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
     # =========================================================================
-    # SECTION 2: LIVE SYNCED B2B DIRECTORY (22+ HOSPITALS, LABS & DOCTORS FROM MODULE 9)
+    # SECTION 2: LIVE SYNCED ALL-WORLD 195-COUNTRY B2B DIRECTORY (MODÜL 4 & 9)
     # =========================================================================
     _render_html(f"""
     <div class="section-card">
         <div class="section-header">
-            <span>🏥 Hazır Uluslararası Hastane, Klinik, Lab &amp; Doktor Havuzu ({len(partners_db)} Kayıt — Modül 9 Senkronize)</span>
-            <span class="tag">Canlı B2B Veritabanı + Yeni Hekim Ekleme</span>
+            <span>🏥 Tüm Dünya Uluslararası Hastane, Klinik, Lab &amp; Doktor Havuzu ({total_unique_in_db} Ülke • {len(partners_db)} Kayıt)</span>
+            <span class="tag">Modül 9 Senkronize • Canlı LinkedIn &amp; Harita Linkleri</span>
         </div>
         <div style="font-size: 12.5px; color: #CBD5E1; line-height: 1.55;">
-            Aşağıdaki liste <b>Modül 9 (Genetik &amp; Kanser Pazar Zekası)</b> ile birebir senkronizedir. Hedef ülkelerdeki <b>{len(partners_db)} referans hastane, laboratuvar ve hekim kaydını</b> doğrudan buradan filtreleyebilir, yukarıdaki canlı tarayıcıyla bulduğunuz yeni doktorları anında havuza ekleyebilirsiniz.
+            Tüm <b>{total_unique_in_db} dünya ülkesi</b> (en üstte <code>yabancilar4.xlsx</code>'te hastamız gelen 54 öncelikli ülke ve 71 gerçek referans hastane/üniversite merkezi, devamında tüm dünya ülkeleri) canlı LinkedIn doktor taraması ve Google Haritalar hastane linkleriyle listelenmiştir.
         </div>
     </div>
     """)
 
     df_p = pd.DataFrame(partners_db)
-    p_c1, p_c2, p_c3 = st.columns([1.1, 1.4, 0.9])
+    if "excel_patients" not in df_p.columns:
+        df_p["excel_patients"] = 0
+
+    p_c0, p_c1, p_c2, p_c3 = st.columns([1.15, 1.05, 1.25, 0.85])
+    with p_c0:
+        scope_p = st.selectbox(
+            "🌐 Kapsam:",
+            [
+                f"🌍 Tüm Dünya ({total_unique_in_db} Ülke)",
+                "⭐ Excel Hasta Ülkeleri (54 Ülke)",
+                "🏥 Detaylı Referans Hastaneler (71+ Merkez)"
+            ],
+            index=0,
+            key="b2b_dir_scope"
+        )
     with p_c1:
-        p_countries = ["Tüm Ülkeler"] + sorted(df_p["country"].unique().tolist())
-        sel_p_country = st.selectbox("🌍 Ülkeye Göre Filtrele:", p_countries, index=0, key="b2b_dir_country")
+        p_countries = [f"Tüm Ülkeler ({total_unique_in_db})"] + sorted(df_p["country"].unique().tolist())
+        sel_p_country = st.selectbox("🇺🇳 Ülkeye Göre Filtrele:", p_countries, index=0, key="b2b_dir_country")
     with p_c2:
-        p_search = st.text_input("🔎 Hastane, Doktor Adı, Şehir veya Uzmanlık Ara:", placeholder="Örn: Bakü, Erbil, Onkoloji, IVF, Dr...", key="b2b_dir_search")
+        p_search = st.text_input("🔎 Hastane, Doktor, Şehir veya Ülke Ara:", placeholder="Örn: Germany, Japan, Bakü, Erbil, IVF...", key="b2b_dir_search")
     with p_c3:
         st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
         st.download_button(
-            "📥 Doktor/Hastane Listesini İndir (.CSV)",
+            "📥 Tüm Listeyi İndir (.CSV)",
             data=df_p.to_csv(index=False).encode("utf-8-sig"),
-            file_name="GEN_ART_B2B_Doktor_ve_Hastane_Havuzu.csv",
+            file_name="GEN_ART_B2B_Tum_Dunya_Doktor_ve_Hastane_Havuzu.csv",
             mime="text/csv",
             use_container_width=True,
             key="dl_b2b_dir_mod4"
         )
 
     view_p = df_p.copy()
-    if sel_p_country != "Tüm Ülkeler":
+    if scope_p.startswith("⭐ Excel"):
+        view_p = view_p[view_p["excel_patients"] > 0]
+    elif scope_p.startswith("🏥 Detaylı"):
+        view_p = view_p[~view_p["institution_type"].str.contains("Tarama Havuzu", case=False, na=False)]
+
+    if not sel_p_country.startswith("Tüm Ülkeler"):
         view_p = view_p[view_p["country"] == sel_p_country]
     if p_search.strip():
         sq = p_search.strip().lower()
         view_p = view_p[
-            view_p["institution_name"].str.lower().str.contains(sq, na=False)
+            view_p["country"].str.lower().str.contains(sq, na=False)
+            | view_p["institution_name"].str.lower().str.contains(sq, na=False)
             | view_p["contact_name"].str.lower().str.contains(sq, na=False)
             | view_p["city"].str.lower().str.contains(sq, na=False)
             | view_p["specialty"].str.lower().str.contains(sq, na=False)
@@ -304,22 +365,23 @@ LinkedIn: linkedin.com/company/genart-global | Web: genart.com.tr""", language="
         ]
 
     st.dataframe(
-        view_p[["country", "city", "institution_name", "contact_name", "specialty", "phone", "email", "linkedin_url", "status"]].rename(columns={
+        view_p[["country", "excel_patients", "city", "institution_name", "contact_name", "specialty", "linkedin_url", "website", "status"]].rename(columns={
             "country": "Ülke",
+            "excel_patients": "Excel Vaka",
             "city": "Şehir",
             "institution_name": "Hastane / Klinik / Lab",
             "contact_name": "Doktor / Karar Verici",
             "specialty": "Uzmanlık",
-            "phone": "Telefon",
-            "email": "E-posta",
-            "linkedin_url": "LinkedIn",
+            "linkedin_url": "LinkedIn Doktor Ara",
+            "website": "Web / Harita",
             "status": "Durum"
         }),
         use_container_width=True,
-        height=320,
+        height=390,
         hide_index=True,
         column_config={
-            "LinkedIn": st.column_config.LinkColumn("LinkedIn", display_text="Profili Aç 🔗")
+            "LinkedIn Doktor Ara": st.column_config.LinkColumn("LinkedIn Doktor Ara", display_text="Doktorları Aç 🔗"),
+            "Web / Harita": st.column_config.LinkColumn("Web / Harita", display_text="Hastane / Harita 🏥")
         }
     )
 
