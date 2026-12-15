@@ -19,8 +19,79 @@ def _render_html(html_str: str):
     st.markdown("\n".join(lines), unsafe_allow_html=True)
 
 
+# GEN-ART Official Global Digital Channels (Live Audited - Dec 2026)
+GENART_OFFICIAL_CHANNELS = [
+    {
+        "platform": "📸 Instagram",
+        "handle": "@genart.global",
+        "url": "https://www.instagram.com/genart.global/",
+        "status": "Yeni Global Hesap (Büyüme Aşaması)",
+        "live_finding": "genart.com.tr ana sayfasındaki link halen eski '@genarttupbebek' hesabına gidiyor; yabancı dil sayfalarından (@genart.global) bağlantısı eksik.",
+        "best_time_tsi": "Sal–Per 20:00–22:00 TSİ (DE/TR) | Per–Cum 20:30–23:00 TSİ (Irak/Körfez)",
+        "action": "genart.com.tr (/en/, /ar/, /ru/) footer'ına ekleyin; bio'ya ST-0625 + WhatsApp linki koyun; haftada 4 Reels hedefleyin."
+    },
+    {
+        "platform": "▶️ YouTube",
+        "handle": "@genart.global",
+        "url": "https://www.youtube.com/@genart.global",
+        "status": "Canlı RSS Bağlı (1 Video • 15.12.2026)",
+        "live_finding": "İlk video ('IVF in Türkiye? Here's how your journey to Ankara works') 15.12.2026 Salı 15:41 TSİ'de yüklendi (ABD 07:41, Almanya 13:41 iş saati).",
+        "best_time_tsi": "İngilizce/Global: 20:00–21:30 TSİ (UK 17:00-18:30 + ABD Öğle) | TR Uzun: 17:30–18:30 TSİ",
+        "action": "Sonraki İngilizce/Global videoları 15:41 yerine 20:00–21:00 TSİ'de planlayın; genart.com.tr'ye YouTube simgesi ekleyin."
+    },
+    {
+        "platform": "🎵 TikTok",
+        "handle": "@genart_global",
+        "url": "https://www.tiktok.com/@genart_global",
+        "status": "Yeni Global Hesap (Keşif Kanalı)",
+        "live_finding": "genart.com.tr'de TikTok bağlantısı henüz yok. Irak, Körfez ve Avrupa'da Google Ads IVF kısıtları nedeniyle en yüksek organik erişim fırsatı burada.",
+        "best_time_tsi": "Per–Cum–Cmt 20:30–23:30 TSİ (Irak/Körfez) | Sal–Per 20:00–22:00 TSİ (Avrupa)",
+        "action": "YouTube Shorts ve Instagram Reels videolarını filigransız olarak aynı hafta 3-4 kez Arapça/İngilizce/Almanca altyazıyla paylaşın."
+    },
+    {
+        "platform": "👍 Facebook",
+        "handle": "/genartglobal",
+        "url": "https://www.facebook.com/genartglobal/",
+        "status": "Yeni Global Sayfa (Meta Ads & Irak/Balkan)",
+        "live_finding": "genart.com.tr halen eski sayısal ID'li Facebook profiline (100083144149931) bağlı. Irak, Balkanlar ve 35+ yaş Avrupa hastaları Facebook'ta çok aktif.",
+        "best_time_tsi": "Çar–Per–Paz 13:00–15:00 TSİ ve 20:00–22:30 TSİ",
+        "action": "Instagram @genart.global ile Meta Business Suite'te eşleştirin; Reels'leri otomatik Facebook'ta yayınlayın ve site linkini güncelleyin."
+    },
+    {
+        "platform": "💼 LinkedIn",
+        "handle": "company/genart-global",
+        "url": "https://www.linkedin.com/company/genart-global/",
+        "status": "B2B Kurumsal & Hekim Ağı",
+        "live_finding": "genart.com.tr eski 'company/genarttupbebek' sayfasına gidiyor. Yurt dışı jinekolog, onkolog ve sağlık turizmi acenteleri için ana B2B vitrin.",
+        "best_time_tsi": "Sal–Çar–Per 10:00–12:00 TSİ (TR/CIS/MENA B2B) ve 16:00–17:30 TSİ (Avrupa/ABD B2B)",
+        "action": "Mikrogen genetik Ar-Ge (EmbryoSeq, PGT-M, PGT-HLA), 17 gün protokolü ve B2B klinik iş birliği gönderileri (haftada 2 post) paylaşın."
+    },
+    {
+        "platform": "🌐 Web Sitesi",
+        "handle": "genart.com.tr",
+        "url": "https://genart.com.tr/",
+        "status": "52 URL • 4 Dil (TR/EN/RU/AR) • 0 Blog",
+        "live_finding": "Canlı sitemap denetimi: 52 sayfa var ama 0 blog makalesi, 0 hreflang etiketi ve 1. pazarımız Almanya (243 vaka) için /de/ dili YOK!",
+        "best_time_tsi": "Blog Yayını: Salı & Perşembe 10:00 TSİ (Google indeksleme + akşam sosyal paylaşım)",
+        "action": "1) /blog/ modülünü açın, 2) /de/ (Almanca) ekleyin, 3) hreflang kurun, 4) Tüm yeni genart.global sosyal linklerini bağlayın."
+    }
+]
+
 # Verified YouTube Channel IDs for live RSS upload timestamp scanning
 COMPETITOR_YT_CHANNELS = [
+    {
+        "competitor": "⭐ GEN-ART Global (Kendi Kanalımız)",
+        "handle": "@genart.global",
+        "channel_id": "UC7nD447OUMlSGQ_UjKrsiOQ",
+        "city": "Ankara (Çankaya — Merkezimiz)",
+        "yt_days_verified": "Yeni Lansman — Salı (1 video)",
+        "yt_hours_tsi": "15:41 TSİ (İlk Video — Akşam 20:00-21:30'a çekilmeli!)",
+        "yt_latest_verified": "2026-12-15 (Salı) 15:41 TSİ",
+        "reels_tiktok_pattern": "Instagram (@genart.global), TikTok (@genart_global) ve Facebook (/genartglobal) yeni küresel büyüme fazında.",
+        "weakness": "İlk İngilizce video 15:41 TSİ'de (Avrupa mesai saati, ABD sabah 07:41) yüklendi ve henüz haftalık düzenli seri oturmadı.",
+        "genart_counter": "Bundan sonraki İngilizce/Almanca videoları 20:00–21:30 TSİ, Arapça videoları Per–Cum 20:30–22:30 TSİ'de zamanlayın; genart.com.tr'den kanala doğrudan link verin.",
+        "peak_hours_list": [15]
+    },
     {
         "competitor": "Bahçeci Sağlık Grubu",
         "handle": "@bahcecisaglik",
@@ -372,12 +443,52 @@ def render_video_timing_strategy():
 
     st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
 
-    sub_comp, sub_market, sub_calendar, sub_rules = st.tabs([
-        "🕵️ 1. Rakipler Ne Zaman Paylaşıyor? (Canlı RSS)",
-        "🌍 2. Hedef Ülke & Platform Saatleri (Ankara TSİ)",
-        "📅 3. GEN-ART Haftalık Video Yayın Takvimi",
-        "🎥 4. Medikal Video Algoritma & Hook Kuralları"
+    sub_genart, sub_comp, sub_market, sub_calendar, sub_rules = st.tabs([
+        "⭐ 1. GEN-ART Global Hesaplarımızın Analizi (6 Kanal)",
+        "🕵️ 2. Rakipler Ne Zaman Paylaşıyor? (Canlı RSS)",
+        "🌍 3. Hedef Ülke & Platform Saatleri (Ankara TSİ)",
+        "📅 4. GEN-ART Haftalık Video Yayın Takvimi",
+        "🎥 5. Medikal Video Algoritma & Hook Kuralları"
     ])
+
+    # ==========================================================
+    # SUB-TAB 0: GEN-ART OWN OFFICIAL 6 CHANNELS AUDIT
+    # ==========================================================
+    with sub_genart:
+        _render_html("""
+        <div style="background: linear-gradient(135deg, rgba(9, 34, 43, 0.95), rgba(14, 47, 59, 0.92)); border: 1.5px solid #00F0FF; border-radius: 12px; padding: 16px 20px; margin-bottom: 14px;">
+            <div style="font-size: 15.5px; font-weight: 800; color: #00F0FF; margin-bottom: 6px;">
+                ⭐ GEN-ART Global Resmi Dijital Ekosistemi — Canlı Denetim &amp; Acil Büyüme Aksiyonları
+            </div>
+            <div style="font-size: 12.5px; color: #E2E8F0; line-height: 1.6;">
+                İlettiğiniz 6 resmi hesap (<b>Instagram, Facebook, TikTok, YouTube, LinkedIn, genart.com.tr</b>) canlı olarak taranıp analiz edildi. <b>4 acil kritik bulgu:</b>
+                (1) <code>@genart.global</code> YouTube kanalındaki ilk video bugün <b>15:41 TSİ</b>'de yayınlandı — küresel İngilizce/Avrupa/ABD erişimi için <b>20:00–21:30 TSİ</b>'ye çekilmeli;
+                (2) <code>genart.com.tr</code> halen eski yerel sosyal medya hesaplarına (<code>@genarttupbebek</code>) link veriyor, yeni <b>genart.global</b> hesapları sitede bağlı değil;
+                (3) Sitede <b>0 blog yazısı</b> ve <b>0 hreflang</b> etiketi var;
+                (4) 1. hasta pazarımız Almanya (243 vaka) için <code>/de/</code> dil klasörü henüz yok.
+            </div>
+        </div>
+        """)
+
+        for ch in GENART_OFFICIAL_CHANNELS:
+            _render_html(f"""
+            <div style="background: rgba(14, 47, 59, 0.78); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid rgba(24, 174, 187, 0.25); padding-bottom: 8px; margin-bottom: 8px;">
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span style="font-size: 14.5px; font-weight: 800; color: #FFFFFF;">{ch['platform']}</span>
+                        <a href="{ch['url']}" target="_blank" style="background: rgba(0, 240, 255, 0.15); border: 1px solid #00F0FF; color: #00F0FF; text-decoration: none; font-size: 11.5px; padding: 2px 9px; border-radius: 6px; font-weight: 700;">🔗 {ch['handle']}</a>
+                    </div>
+                    <span style="background: rgba(245, 130, 31, 0.18); border: 1px solid #F5821F; color: #FFA34D; font-size: 11px; padding: 3px 9px; border-radius: 6px; font-weight: 700;">
+                        {ch['status']}
+                    </span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1.1fr 1fr 1.1fr; gap: 12px; font-size: 12px; line-height: 1.55;">
+                    <div style="color: #F1F5F9;"><b style="color: #F87171;">🔍 Canlı Denetim Bulgusu:</b><br/>{ch['live_finding']}</div>
+                    <div style="color: #6EE7B7;"><b style="color: #00F0FF;">🕒 Önerilen Paylaşım Saati (TSİ):</b><br/>{ch['best_time_tsi']}</div>
+                    <div style="color: #CBD5E1;"><b style="color: #34D399;">🚀 Hemen Yapılacak Aksiyon:</b><br/>{ch['action']}</div>
+                </div>
+            </div>
+            """)
 
     # ==========================================================
     # SUB-TAB 1: COMPETITOR UPLOAD TIMING (WITH LIVE RSS SCANNER)
@@ -410,6 +521,8 @@ def render_video_timing_strategy():
         comp_hour_counts = {h: 0 for h in range(8, 24)}
         if "live_yt_rss_results" in st.session_state and st.session_state["live_yt_rss_results"]:
             for r in st.session_state["live_yt_rss_results"]:
+                if "GEN-ART" in r.get("Rakip Merkez", ""):
+                    continue
                 for hr in r.get("hours_raw", []):
                     if hr in comp_hour_counts:
                         comp_hour_counts[hr] += 1

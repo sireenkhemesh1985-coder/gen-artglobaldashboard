@@ -486,13 +486,44 @@ def render_blog_seo_strategy():
             """)
 
     # ==========================================================
-    # SUB-TAB 2: GEN-ART'S 4 CONTENT WHITE SPACES
+    # SUB-TAB 2: GEN-ART'S 4 CONTENT WHITE SPACES + LIVE WEB AUDIT
     # ==========================================================
     with sub_whitespace:
         _render_html("""
+        <div style="background: linear-gradient(135deg, rgba(9, 34, 43, 0.95), rgba(14, 47, 59, 0.92)); border: 1.5px solid #F5821F; border-radius: 12px; padding: 16px 20px; margin-bottom: 14px;">
+            <div style="font-size: 15.5px; font-weight: 800; color: #FFA34D; margin-bottom: 8px;">
+                🔍 Canlı Teknik SEO &amp; Dijital Ekosistem Denetimi: genart.com.tr + GEN-ART Global Kanalları
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; font-size: 12px; margin-bottom: 10px;">
+                <div style="background: rgba(9, 34, 43, 0.75); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; padding: 10px;">
+                    <div style="color: #94A3B8; font-size: 10.5px; text-transform: uppercase;">Sitemap Sayfa Sayısı</div>
+                    <div style="color: #00F0FF; font-size: 18px; font-weight: 800;">52 URL</div>
+                    <div style="color: #CBD5E1; font-size: 11px;">13 sayfa × 4 dil (/en /tr /ru /ar)</div>
+                </div>
+                <div style="background: rgba(9, 34, 43, 0.75); border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 8px; padding: 10px;">
+                    <div style="color: #94A3B8; font-size: 10.5px; text-transform: uppercase;">İndeksli Blog Makalesi</div>
+                    <div style="color: #F87171; font-size: 18px; font-weight: 800;">0 Makale</div>
+                    <div style="color: #CBD5E1; font-size: 11px;">sitemap.xml'de /blog/ yok!</div>
+                </div>
+                <div style="background: rgba(9, 34, 43, 0.75); border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 8px; padding: 10px;">
+                    <div style="color: #94A3B8; font-size: 10.5px; text-transform: uppercase;">Almanca (/de/) &amp; hreflang</div>
+                    <div style="color: #F87171; font-size: 18px; font-weight: 800;">EKSİK</div>
+                    <div style="color: #CBD5E1; font-size: 11px;">1. pazar Almanya (243 vaka) yok!</div>
+                </div>
+                <div style="background: rgba(9, 34, 43, 0.75); border: 1px solid rgba(245, 130, 31, 0.45); border-radius: 8px; padding: 10px;">
+                    <div style="color: #94A3B8; font-size: 10.5px; text-transform: uppercase;">Sosyal Medya Bağlantıları</div>
+                    <div style="color: #FFA34D; font-size: 18px; font-weight: 800;">Eski Linkler</div>
+                    <div style="color: #CBD5E1; font-size: 11px;">@genart.global / TikTok / YT bağlı değil</div>
+                </div>
+            </div>
+            <div style="font-size: 12px; color: #E2E8F0; line-height: 1.55;">
+                ✅ <b>Acil Teknik SEO Reçetesi:</b> (1) <code>genart.com.tr</code> içine <code>/en/blog/</code>, <code>/tr/blog/</code>, <code>/ar/blog/</code>, <code>/ru/blog/</code> ve <b><code>/de/blog/</code></b> yapısını açın; (2) Tüm dil sayfalarına <code>hreflang</code> etiketleri ekleyin; (3) Sitedeki eski sosyal linkleri (<code>@genarttupbebek</code>) uluslararası sayfalarda resmi <b><code>@genart.global</code></b> (IG, FB, TikTok, YouTube, LinkedIn) hesaplarınızla güncelleyin.
+            </div>
+        </div>
+
         <div style="background: rgba(9, 34, 43, 0.85); border: 1.5px solid rgba(0, 240, 255, 0.4); border-radius: 12px; padding: 18px; margin-bottom: 14px;">
             <div style="font-size: 16px; font-weight: 800; color: #00F0FF; margin-bottom: 6px;">
-                💎 GEN-ART (genart.com.tr &amp; mikrogenlab.com) Mevcut Durum &amp; Rakiplerin Boş Bıraktığı 4 Altın Alan
+                💎 GEN-ART (genart.com.tr &amp; mikrogenlab.com) Rakiplerin Boş Bıraktığı 4 Altın İçerik Alanı
             </div>
             <div style="font-size: 12.5px; color: #CBD5E1; line-height: 1.6;">
                 Mevcut sitelerimizde Prof. Dr. Volkan Baltacı liderliğinde güçlü hizmet sayfaları (PGT-A, PGT-M, PGT-HLA, Sperm DNA Hasarı/ROS, EmbryoSeq Ar-Ge) bulunuyor; ancak bunlar <b>statik hizmet sayfası</b> formatında. Rakipler "tüp bebek nedir, nasıl beslenmeli" gibi jenerik konularda savaşırken GEN-ART aşağıdaki <b>4 yüksek dönüşümlü içerik boşluğunu</b> domine edebilir:

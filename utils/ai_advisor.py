@@ -23,6 +23,13 @@ KLİNİK & VERİ GERÇEKLERİ:
 5. Ankara ve Esenboğa (ESB) Avantajı: İstanbul'un trafik kaosu, 2 saatlik havalimanı transferi ve pahalı otellerine karşı; Ankara Esenboğa Havalimanı sakin, kliniğe 20 dk mesafede, diplomatik güvenlikte ve 5 yıldızlı oteller %40 daha ekonomiktir.
 6. Teşvik & Mevzuat: GEN-ART T.C. Sağlık Bakanlığı ST-0625 Uluslararası Sağlık Turizmi Yetki Belgesi'ne sahiptir. T.C. Ticaret Bakanlığı, yurt dışına yönelik Google/Meta dijital reklam harcamalarının %60'ını hibe olarak geri ödemektedir.
 7. Mevcut Durum: Kliniğimiz henüz doğrudan ücretli reklam başlatmamıştır (€0 mevcut harcama). Rakipler ise aylık €3.500 - €18.000 arasında reklam harcamaktadır. Kliniğin bütçesini verimli kullanarak sıfırdan dijital edinme başlatması gerekmektedir.
+8. Resmi GEN-ART Global Dijital Hesapları (Canlı Denetim):
+   - Instagram: https://www.instagram.com/genart.global/
+   - Facebook: https://www.facebook.com/genartglobal/
+   - TikTok: https://www.tiktok.com/@genart_global
+   - YouTube: https://www.youtube.com/@genart.global (Channel ID: UC7nD447OUMlSGQ_UjKrsiOQ; 1 video 15.12.2026 15:41 TSİ'de yüklendi)
+   - LinkedIn: https://www.linkedin.com/company/genart-global/
+   - Web Sitesi: https://genart.com.tr/ (52 URL, 4 dil /en /tr /ru /ar; 0 blog makalesi, 0 hreflang, /de/ Almanca eksik, eski yerel sosyal medya linkleri bağlı).
 """
 
 def call_gemini_api_direct(user_query, api_key):
@@ -265,6 +272,23 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
             "- Rahim endometrium penceresi kapanmadan, döngünün **17. gününde sağlıklı embriyo taze olarak transfer edilir**.\n"
             "- Çiftler tek bir 17-20 günlük seyahat ile tüm süreci tamamlayıp bebekleriyle ülkelerine dönerler!\n\n"
             "💡 **Pazarlama Sloganı:** *'2 Kez Uçmayın, Aylarca Beklemeyin: 17 Günde Express NGS ile Tek Seyahatte Embriyo Transferi'*."
+        )
+
+    # 11.7 GEN-ART GLOBAL KENDİ HESAPLARI ANALİZİ
+    if any(k in q for k in ["genart.global", "genart_global", "genartglobal", "genart-global", "kendi hesab", "hesaplarımız", "hesaplarimiz", "genart.com.tr"]):
+        return (
+            "### ⭐ **GEN-ART Global Resmi Hesapları Canlı Denetim Raporu (6 Kanal)**\n\n"
+            "**Canlı İncelenen 6 Resmi Kanalınız:**\n"
+            "1. **▶️ YouTube (`@genart.global`):** Yeni açıldı, ilk video (`IVF in Türkiye? Here's how your journey to Ankara works`) **15.12.2026 15:41 TSİ**'de yüklendi. Küresel İngilizce/Avrupa/ABD erişimi için bundan sonraki videoları **20:00–21:30 TSİ**'de yayınlayın.\n"
+            "2. **🌐 Web Sitesi (`genart.com.tr`):** Sitemap'te toplam **52 URL** (13 sayfa × 4 dil: `/en`, `/tr`, `/ru`, `/ar`) var. Ancak:\n"
+            "   - **0 blog makalesi** (sitemap'te `/blog/` yok!)\n"
+            "   - **0 `hreflang` etiketi**\n"
+            "   - **Almanca (`/de/`) klasörü YOK** (Excel'de 1. pazarımız 243 vakayla Almanya!)\n"
+            "   - Ana sayfadaki sosyal medya linkleri halen eski yerel hesaplara (`@genarttupbebek`, eski FB ID) gidiyor; **TikTok ve YouTube linkleri sitede hiç yok!**\n"
+            "3. **📸 Instagram (`@genart.global`) & 👍 Facebook (`/genartglobal`):** Meta Business Suite'te eşleştirin; Sal–Per **20:00–22:00 TSİ** (Avrupa/TR) ve Per–Cum **20:30–23:00 TSİ** (Irak/Körfez) Reels paylaşın.\n"
+            "4. **🎵 TikTok (`@genart_global`):** Irak/Körfez'de Google IVF kısıtları nedeniyle en güçlü organik keşif kanalıdır (Per–Cum–Cmt **20:30–23:30 TSİ**).\n"
+            "5. **💼 LinkedIn (`company/genart-global`):** Yurt dışı jinekolog, onkolog ve acenteler için B2B vitrin — Sal–Per **10:00–12:00 TSİ** ve **16:00–17:30 TSİ**.\n\n"
+            "💡 Tüm kanallarınızın detaylı canlı analizi Modül 4 → **'🎬 Video Paylaşım Zamanları & Rakip Analizi' → '1. GEN-ART Global Hesaplarımızın Analizi'** sekmesine eklendi."
         )
 
     # 11.6 VIDEO PAYLAŞIM ZAMANLARI & RAKİP YAYIN ANALİZİ
