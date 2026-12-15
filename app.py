@@ -31,6 +31,7 @@ from modules.executive_reports import render_executive_reports
 from modules.genetics_oncology import render_genetics_oncology
 from modules.paid_ads_creative import render_paid_ads_creative
 from modules.customer_behavior import render_customer_behavior
+from modules.video_dopamine_analyzer import render_video_dopamine_analyzer
 
 def main():
     # Inject high-end styling
@@ -64,7 +65,8 @@ def main():
         "📊 8. Yönetici Raporları & Dışa Aktar",
         "🧬 9. Genetik & Kanser Pazar Zekası",
         "📣 10. Reklam & Kreatif Merkezi",
-        "🧠 11. Customer Behavior & Araştırma"
+        "🧠 11. Customer Behavior & Araştırma",
+        "🎬 12. Video Retention & Kurgu Analizi"
     ]
     
     st.sidebar.markdown("""
@@ -73,7 +75,7 @@ def main():
             <span>🧭</span> SİSTEM MODÜLLERİ
         </span>
         <span style="font-size: 10px; background: rgba(0, 240, 255, 0.12); color: #00F0FF; border: 1px solid rgba(0, 240, 255, 0.35); padding: 2px 8px; border-radius: 12px; font-weight: 700; letter-spacing: 0.5px;">
-            11 MODÜL
+            12 MODÜL
         </span>
     </div>
     """, unsafe_allow_html=True)
@@ -176,7 +178,9 @@ def main():
     render_top_navbar(date_label=date_label)
 
     # Render Selected Module
-    if " 11." in selected_nav:
+    if " 12." in selected_nav:
+        render_video_dopamine_analyzer()
+    elif " 11." in selected_nav:
         render_customer_behavior(filtered_leads)
     elif " 10." in selected_nav:
         render_paid_ads_creative(filtered_leads, filtered_spend)
