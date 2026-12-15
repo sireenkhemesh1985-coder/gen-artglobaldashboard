@@ -702,9 +702,11 @@ def get_all_world_b2b_partners():
         })
         covered_countries.add(country)
 
-    # Fill all remaining countries from the 195-country world list
+    # Fill all remaining countries from the 195-country world list enriched with real Excel patient counts
     try:
-        travel_df = get_full_travel_dataframe()
+        from data.clinical_data_loader import load_real_clinical_dataset
+        real_df = load_real_clinical_dataset()
+        travel_df = get_full_travel_dataframe(real_df)
         excel_map = dict(zip(travel_df["country"], travel_df["excel_patients"]))
         for _, row in travel_df.iterrows():
             c_name = row["country"]

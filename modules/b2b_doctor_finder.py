@@ -127,7 +127,10 @@ def render_b2b_doctor_finder():
         st.session_state["b2b_partners_db"] = get_all_world_b2b_partners()
     partners_db = st.session_state["b2b_partners_db"]
 
-    travel_df = get_full_travel_dataframe()
+    from data.clinical_data_loader import load_real_clinical_dataset
+    if "_cached_world_travel_df" not in st.session_state:
+        st.session_state["_cached_world_travel_df"] = get_full_travel_dataframe(load_real_clinical_dataset())
+    travel_df = st.session_state["_cached_world_travel_df"]
     total_world_countries = len(travel_df)
     total_unique_in_db = len(set(p["country"] for p in partners_db))
 
