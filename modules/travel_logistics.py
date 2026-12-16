@@ -396,11 +396,10 @@ def render_prearrival_tests():
 
             <div style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.55); border-left: 4px solid #EF4444; border-radius: 7px; padding: 10px 12px; margin-bottom: 12px;">
                 <div style="font-size: 12.5px; font-weight: 800; color: #FCA5A5; margin-bottom: 4px;">
-                    🚨 ZORUNLU TEMEL İNCELEMELER (MUST):
+                    🚨 ZORUNLU TEMEL İNCELEME (MUST):
                 </div>
                 <ul style="font-size: 12px; color: #FFFFFF; line-height: 1.65; margin: 0; padding-left: 18px;">
                     <li><b>Karyotip Testi (MUST):</b> Kromozomal yapı ve genetik taşıyıcılık analizi.</li>
-                    <li><b>Rahim İçi İncelemesi — HSG, HS, SIS (MUST):</b> Rahim boşluğu ve tüplerin yapısal değerlendirmesi.</li>
                 </ul>
             </div>
             
@@ -455,17 +454,19 @@ def render_prearrival_tests():
                 </span>
             </div>
 
-            <div style="font-size: 13px; font-weight: 600; color: #FF8C1A; margin-top: 8px; margin-bottom: 4px;">
-                1. Androloji &amp; Sperm Analizi:
+            <div style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.55); border-left: 4px solid #EF4444; border-radius: 7px; padding: 10px 12px; margin-bottom: 14px;">
+                <div style="font-size: 12.5px; font-weight: 800; color: #FCA5A5; margin-bottom: 4px;">
+                    🚨 1. Androloji &amp; Sperm Analizi — ZORUNLU (MUST):
+                </div>
+                <ul style="font-size: 12px; color: #FFFFFF; line-height: 1.7; margin: 0; padding-left: 18px;">
+                    <li><b>Spermiogram / Semen Analizi (MUST):</b> 3-5 günlük cinsel perhiz sonrası yapılmalıdır.
+                        <br/>- Sperm Konsantrasyonu (Sayı / ml)
+                        <br/>- Total Motilite (% İleri Hareketlilik)
+                        <br/>- Morfoloji (Kruger Strict Kriterleri)
+                        <br/><i style="color:#E2E8F0;">*Ağır oligoastenoteratozoospermi veya azospermi durumunda Ankara'ya gelmeden Mikro-TESE ön hazırlığı planlanır.</i>
+                    </li>
+                </ul>
             </div>
-            <ul style="font-size: 12px; color: #E2E8F0; line-height: 1.7; margin-bottom: 16px;">
-                <li><b>Spermiogram (Semen Analizi):</b> 3-5 günlük cinsel perhiz sonrası yapılmalıdır.
-                    <br/>- Sperm Konsantrasyonu (Sayı / ml)
-                    <br/>- Total Motilite (% İleri Hareketlilik)
-                    <br/>- Morfoloji (Kruger Strict Kriterleri)
-                    <br/><i>*Ağır oligoastenoteratozoospermi veya azospermi durumunda Ankara'ya gelmeden Mikro-TESE ön hazırlığı planlanır.</i>
-                </li>
-            </ul>
 
             <div style="font-size: 13px; font-weight: 600; color: #FF8C1A; margin-bottom: 4px;">
                 2. Bulaşıcı Hastalık Serolojisi (Laboratuvar Güvenliği):
