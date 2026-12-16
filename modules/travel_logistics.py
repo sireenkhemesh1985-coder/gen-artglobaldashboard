@@ -358,15 +358,18 @@ def render_flight_corridors(travel_df):
     st.dataframe(flight_table, use_container_width=True, height=450, hide_index=True)
 
 def render_prearrival_tests():
-    """Renders pre-arrival medical tests checklist extracted directly from 'yurtdışı gelmeden test.xlsx'"""
+    """Renders Stage 1 pre-arrival tests (including MUST Karyotype & Uterine Cavity HSG/HS/SIS)
+    plus Stage 2 (Treatment Start), Stage 3 (Follicle Monitoring & OPU — max 3 days stay),
+    and Endometrial Preparation & Embryo Transfer (Remote Prep — 2 days stay).
+    """
     render_html("""
     <div class="section-card">
         <div class="section-header">
-            <span>🩺 Türkiye'ye (Ankara) Gelmeden Önce Yaptırılması Gereken Ön Tetkikler</span>
-            <span class="tag">yurtdışı gelmeden test.xlsx</span>
+            <span>🩺 1. Aşama – Gelmeden Önce Yaptırılması Gereken Ön Tetkikler (Tablo 1) &amp; Aşamalı Süreç</span>
+            <span class="tag">yurtdışı gelmeden test.xlsx • Güncel Klinik Akış</span>
         </div>
         <div style="font-size: 13px; color: #CBD5E1; line-height: 1.6;">
-            Uluslararası hastaların gereksiz uçuş, konaklama ve zaman kaybı yaşamaması için Ankara'ya seyahat etmeden önce kendi ülkelerinde tamamlayıp medikal koordinatörlerimize iletmesi gereken resmi klinik test listesi:
+            Uluslararası hastaların gereksiz uçuş, konaklama ve zaman kaybı yaşamaması için Ankara'ya seyahat etmeden önce kendi ülkelerinde tamamlayıp medikal koordinatörlerimize iletmesi gereken resmi klinik test listesi ve tedavi aşamaları:
         </div>
     </div>
     """)
@@ -378,14 +381,24 @@ def render_prearrival_tests():
         <div style="background: rgba(14, 47, 59, 0.7); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 10px; padding: 18px; height: 100%;">
             <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(0, 240, 255, 0.2); padding-bottom: 8px; margin-bottom: 12px;">
                 <div style="font-size: 14px; font-weight: 700; color: #00F0FF;">
-                    👩 KADIN EŞ İÇİN GEREKLİ TESTLER
+                    👩 KADIN EŞ İÇİN GEREKLİ TESTLER (1. Aşama — Tablo 1)
                 </div>
                 <span style="font-size: 11px; background: rgba(0, 240, 255, 0.15); color: #00F0FF; padding: 2px 8px; border-radius: 4px;">
                     Adetin 2-3. Günü
                 </span>
             </div>
+
+            <div style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.55); border-left: 4px solid #EF4444; border-radius: 7px; padding: 10px 12px; margin-bottom: 12px;">
+                <div style="font-size: 12.5px; font-weight: 800; color: #FCA5A5; margin-bottom: 4px;">
+                    🚨 ZORUNLU TEMEL İNCELEMELER (MUST):
+                </div>
+                <ul style="font-size: 12px; color: #FFFFFF; line-height: 1.65; margin: 0; padding-left: 18px;">
+                    <li><b>Karyotip Testi (MUST):</b> Kromozomal yapı ve genetik taşıyıcılık analizi.</li>
+                    <li><b>Rahim İçi İncelemesi — HSG, HS, SIS (MUST):</b> Rahim boşluğu ve tüplerin yapısal değerlendirmesi.</li>
+                </ul>
+            </div>
             
-            <div style="font-size: 13px; font-weight: 600; color: #18AEBB; margin-top: 8px; margin-bottom: 4px;">
+            <div style="font-size: 13px; font-weight: 600; color: #18AEBB; margin-top: 6px; margin-bottom: 4px;">
                 1. Bazal Hormon Profili (Over Rezervi Değerlendirmesi):
             </div>
             <ul style="font-size: 12px; color: #E2E8F0; line-height: 1.7; margin-bottom: 12px;">
@@ -395,7 +408,7 @@ def render_prearrival_tests():
             </ul>
 
             <div style="font-size: 13px; font-weight: 600; color: #18AEBB; margin-bottom: 4px;">
-                2. Tiroid & Metabolik İnceleme:
+                2. Tiroid &amp; Metabolik İnceleme:
             </div>
             <ul style="font-size: 12px; color: #E2E8F0; line-height: 1.7; margin-bottom: 12px;">
                 <li><b>TSH (Tiroid Stimülan Hormon):</b> Sağlıklı implantasyon için &lt;2.5 mIU/L olması önerilir.</li>
@@ -437,7 +450,7 @@ def render_prearrival_tests():
             </div>
 
             <div style="font-size: 13px; font-weight: 600; color: #FF8C1A; margin-top: 8px; margin-bottom: 4px;">
-                1. Androloji & Sperm Analizi:
+                1. Androloji &amp; Sperm Analizi:
             </div>
             <ul style="font-size: 12px; color: #E2E8F0; line-height: 1.7; margin-bottom: 16px;">
                 <li><b>Spermiogram (Semen Analizi):</b> 3-5 günlük cinsel perhiz sonrası yapılmalıdır.
@@ -457,13 +470,65 @@ def render_prearrival_tests():
                 <li><b>HIV (Anti-HIV 1/2):</b> Bulaşıcı enfeksiyon kontrolü</li>
             </ul>
 
-            <div style="background: rgba(245, 130, 31, 0.1); border-left: 3px solid #F5821F; padding: 10px; border-radius: 6px; font-size: 11px; color: #CBD5E1; margin-top: 35px;">
+            <div style="background: rgba(245, 130, 31, 0.1); border-left: 3px solid #F5821F; padding: 10px; border-radius: 6px; font-size: 11px; color: #CBD5E1; margin-top: 28px;">
                 💡 <b>Klinik Neden:</b> Embriyoloji laboratuvarında döllenme (ICSI) ve kriyoprezervasyon (dondurma) tanklarının güvenliği için seroloji testleri yasal zorunluluktur.
             </div>
         </div>
         """)
 
     st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
+
+    # Stages 2, 3 & Endometrial Prep / Embryo Transfer (Remote Monitoring & Clinic Stay Flow)
+    render_html("""
+    <div class="section-card">
+        <div class="section-header">
+            <span>🗓️ Tedaviye Başlama, Folikül Takibi, Yumurta Toplama (OPU) &amp; Uzaktan Embriyo Transferi Akışı</span>
+            <span class="tag">OPU: Maks. 3 Gün • Transfer: 2 Gün Konaklama</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 14px; margin-top: 10px;">
+            <div style="background: rgba(9, 34, 43, 0.78); border: 1px solid rgba(0, 240, 255, 0.35); border-top: 3px solid #00F0FF; border-radius: 10px; padding: 14px;">
+                <div style="font-size: 13.5px; font-weight: 800; color: #00F0FF; margin-bottom: 8px;">
+                    2. Aşama – Tedaviye Başlama
+                </div>
+                <ul style="font-size: 12px; color: #E2E8F0; line-height: 1.75; margin: 0; padding-left: 16px;">
+                    <li><b>Adetin 2. veya 3. günü</b> tedaviye başlama (Ultrason)</li>
+                    <li><b>AFC Sayımı</b> (Antral Folikül Sayımı)</li>
+                    <li><b>Genel USG Kontrolü</b></li>
+                </ul>
+            </div>
+
+            <div style="background: rgba(9, 34, 43, 0.78); border: 1px solid rgba(245, 130, 31, 0.4); border-top: 3px solid #F5821F; border-radius: 10px; padding: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
+                    <span style="font-size: 13.5px; font-weight: 800; color: #FFA34D;">3. Aşama – Takip &amp; Yumurta Toplama</span>
+                    <span style="background: rgba(245, 130, 31, 0.2); border: 1px solid #F5821F; color: #FFA34D; font-size: 10.5px; padding: 2px 7px; border-radius: 5px; font-weight: 700;">Maks. 3 Gün Konaklama</span>
+                </div>
+                <ul style="font-size: 12px; color: #E2E8F0; line-height: 1.7; margin: 0; padding-left: 16px;">
+                    <li><b>4–5 gün sonra</b> ilk folikül kontrolü (Ultrason)</li>
+                    <li><b>2. Ölçüm</b></li>
+                    <li><b>Ovulasyon sonrası kontrol</b></li>
+                    <li><b>Son kontrol</b></li>
+                    <li><b>Yumurta çatlatma enjeksiyonu</b></li>
+                    <li><b>Yumurta toplama (OPU)</b> gününün ve saatinin kesinleşmesi</li>
+                    <li><b>Yumurta toplama günü klinikte olunması</b> <span style="color:#FFA34D; font-weight:700;">(Maksimum 3 gün konaklama)</span></li>
+                </ul>
+            </div>
+
+            <div style="background: rgba(9, 34, 43, 0.78); border: 1px solid rgba(16, 185, 129, 0.4); border-top: 3px solid #10B981; border-radius: 10px; padding: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
+                    <span style="font-size: 13.5px; font-weight: 800; color: #34D399;">Endometrium Hazırlığı &amp; Transfer</span>
+                    <span style="background: rgba(16, 185, 129, 0.2); border: 1px solid #10B981; color: #6EE7B7; font-size: 10.5px; padding: 2px 7px; border-radius: 5px; font-weight: 700;">2 Gün Konaklama</span>
+                </div>
+                <ul style="font-size: 12px; color: #E2E8F0; line-height: 1.75; margin: 0; padding-left: 16px;">
+                    <li><b>1 veya 2 siklus sonra</b> uzaktan endometrium hazırlığı</li>
+                    <li><b>Uzaktan ilaç kullanımı hazırlığı</b></li>
+                    <li>Transfer için Ankara'da <span style="color:#34D399; font-weight:700;">2 gün konaklama</span> ile embriyo transferi</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    """)
+
+    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
     
     render_html("""
     <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 14px;">

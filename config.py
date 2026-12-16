@@ -188,13 +188,13 @@ IVF_TREATMENT_PROTOCOLS = [
     {
         "id": "remote_monitoring",
         "name": "Uzaktan Takip Protokolü (Remote Monitoring)",
-        "original_text": "Remote monitoring protocol (2 days in Ankara)",
-        "start_day": "Kendi ülkesinde başlar (GEN-ART hekim uzaktan takibi ile)",
+        "original_text": "Remote monitoring protocol (OPU max 3 days / Transfer 2 days in Ankara)",
+        "start_day": "Adetin 2-3. günü uzaktan USG/AFC kontrolü ile başlar",
         "stay_days": 2,
         "visits": 1,
-        "description": "Stimülasyon veya endometrium hazırlığı hastanın kendi ülkesinde yerel ultrason/kan testleriyle yapılır ve GEN-ART hekimlerimizce uzaktan yönetilir. Hasta yalnızca işlem/transfer için Ankara'ya gelir ve 2 gün kalışla sürecini tamamlar.",
-        "target_group": "İş veya aile nedeniyle uzun izin alamayan, minimum Ankara kalışı isteyen uluslararası hastalar",
-        "visa_req": "Tek girişli kısa süreli vize veya 2-3 günlük hafta sonu seyahati yeterli",
+        "description": "1. Aşama ön testler (Karyotip & HSG/HS/SIS MUST dahil), 2-3. Aşama folikül takibi uzaktan yürütülür; OPU günü klinikte maksimum 3 gün konaklama, 1-2 siklus sonra uzaktan endometrium/ilaç hazırlığı ile Embriyo Transferi için 2 gün konaklama yeterlidir.",
+        "target_group": "İş veya aile nedeniyle uzun izin alamayan, minimum Ankara konaklaması (OPU maks. 3 gün / Transfer 2 gün) isteyen uluslararası hastalar",
+        "visa_req": "Kısa süreli seyahat / çoklu giriş vizesi (OPU maks. 3 gün, Transfer 2 gün)",
         "color": "#F5821F"
     }
 ]
