@@ -44,6 +44,9 @@ def main():
     st.sidebar.image("assets/logo.png", use_container_width=True)
     st.sidebar.markdown(f"""
     <div style="padding: 4px 0 12px 0; border-bottom: 1px solid rgba(0, 240, 255, 0.2); margin-bottom: 14px;">
+        <div style="font-size: 13px; font-weight: 700; color: #FFFFFF; letter-spacing: 0.4px; margin-bottom: 4px;">
+            Sireen Khemesh
+        </div>
         <div style="font-size: 11px; font-weight: 700; color: #00F0FF; text-transform: uppercase; letter-spacing: 0.5px;">
             Global Patient Intelligence
         </div>
