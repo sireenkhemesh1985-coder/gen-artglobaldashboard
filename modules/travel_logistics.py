@@ -62,15 +62,15 @@ def render_travel_logistics(mcda_df, leads_df, protocols=None):
         render_flight_corridors(full_travel_df)
 
 def render_protocol_cards(protocols):
-    """Renders the 5 official clinical IVF treatment protocols including Remote Monitoring (2 days)"""
+    """Renders the 4 official clinical IVF treatment protocols from IVF SÜREÇLERİ.xlsx"""
     st.markdown("""
 <div class="section-card">
     <div class="section-header">
         <span>🧬 GEN-ART Klinik Tedavi Protokolleri ve Kalış Süreleri</span>
-        <span class="tag">IVF SÜREÇLERİ.xlsx Entegrasyonu (5 Protokol)</span>
+        <span class="tag">IVF SÜREÇLERİ.xlsx Entegrasyonu</span>
     </div>
     <div style="font-size: 13px; color: #CBD5E1; line-height: 1.5; margin-bottom: 16px;">
-        Kliniğin yurtdışı hastalarına uyguladığı 5 ana tedavi süreci (Uzaktan Takip dahil), kalış süreleri ve operasyonel gereksinimler:
+        Kliniğin yurtdışı hastalarına uyguladığı 4 ana tedavi süreci, kalış süreleri ve operasyonel gereksinimler:
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -82,6 +82,11 @@ def render_protocol_cards(protocols):
         with col:
             visits_badge = "1 Ziyaret (Tek Seferde)" if proto["visits"] == 1 else "⚠️ 2 Ayrı Ziyaret (1-2 Ay Arayla)"
             badge_color = "#10B981" if proto["visits"] == 1 else "#F59E0B"
+            remote_line = (
+                f'• <b>Uzaktan Takip:</b> <span style="color: #F5821F; font-weight: 700;">{proto["remote_monitoring_days"]}</span><br/>'
+                if proto.get("remote_monitoring_days")
+                else ""
+            )
             
             card_html = (
                 f'<div style="background: rgba(14, 47, 59, 0.75); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 12px; padding: 18px; margin-bottom: 16px; min-height: 280px; display: flex; flex-direction: column; justify-content: space-between;">'
@@ -93,6 +98,7 @@ def render_protocol_cards(protocols):
                 f'<div style="font-size: 12px; color: #E2E8F0; line-height: 1.6; margin-bottom: 12px;">'
                 f'• <b>Tedavi Başlangıcı:</b> {proto["start_day"]}<br/>'
                 f'• <b>Ankara\'da Kalış Süresi:</b> <span style="color: #00F0FF; font-weight: 700;">{proto["stay_days"]} Gün</span><br/>'
+                f'{remote_line}'
                 f'• <b>Hedef Hasta Profili:</b> {proto["target_group"]}<br/>'
                 f'• <b>Vize Tavsiyesi:</b> {proto["visa_req"]}'
                 f'</div>'

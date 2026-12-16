@@ -152,11 +152,12 @@ IVF_TREATMENT_PROTOCOLS = [
         "name": "IVF + PGT (Embriyo Dondurmalı - 2 Aşamalı)",
         "original_text": "Ivf + pgt , with embrio freezing.",
         "start_day": "1. Aşama Adetin 2-3. günü / 2. Aşama 1-2 ay sonra",
-        "stay_days": 15, # 12 + 3 (2 aşamalı toplam 15 gün)
+        "stay_days": 15,
+        "remote_monitoring_days": "2 Gün",
         "first_stay": 12,
         "second_stay": 3,
         "visits": 2,
-        "description": "Toplam 15 gün Ankara kalışı gerektirir. 1. Ziyaret: Adetin 2-3. günü başlar, 12 gün kalış (OPU + Biyopsi + Dondurma). 1-2 ay sonra 2. Ziyaret: Uzaktan hazırlık sonrası 3 gün kalış ile donmuş embriyo transferi yapılır.",
+        "description": "Toplam 15 gün Ankara kalışı gerektirir. 1. Ziyaret: Adetin 2-3. günü başlar (OPU + Biyopsi + Dondurma). 1-2 ay sonra 2. Ziyaret: Uzaktan takip (2 gün) ile donmuş embriyo transferi yapılır.",
         "target_group": "Kalıtsal genetik hastalık (PGT-M/SR), translokasyon ve detaylı genetik tarama vakaları",
         "visa_req": "Çift girişli veya Çoklu (Multiple Entry) medikal vize gerektirir",
         "color": "#8B5CF6"
@@ -184,18 +185,6 @@ IVF_TREATMENT_PROTOCOLS = [
         "target_group": "Dondurulmuş embriyosu bulunan veya 2. aşamaya gelen hastalar",
         "visa_req": "Tek girişli 30 günlük vize yeterli",
         "color": "#10B981"
-    },
-    {
-        "id": "remote_monitoring",
-        "name": "Uzaktan Takip Protokolü (Remote Monitoring)",
-        "original_text": "Remote monitoring protocol (OPU max 3 days / Transfer 2 days in Ankara)",
-        "start_day": "Adetin 2-3. günü uzaktan USG/AFC kontrolü ile başlar",
-        "stay_days": 2,
-        "visits": 1,
-        "description": "1. Aşama ön testler (Karyotip & HSG/HS/SIS MUST dahil), 2-3. Aşama folikül takibi uzaktan yürütülür; OPU günü klinikte maksimum 3 gün konaklama, 1-2 siklus sonra uzaktan endometrium/ilaç hazırlığı ile Embriyo Transferi için 2 gün konaklama yeterlidir.",
-        "target_group": "İş veya aile nedeniyle uzun izin alamayan, minimum Ankara konaklaması (OPU maks. 3 gün / Transfer 2 gün) isteyen uluslararası hastalar",
-        "visa_req": "Kısa süreli seyahat / çoklu giriş vizesi (OPU maks. 3 gün, Transfer 2 gün)",
-        "color": "#F5821F"
     }
 ]
 CHANNELS = [
