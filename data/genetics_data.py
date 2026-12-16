@@ -663,17 +663,17 @@ EXTRA_GLOBAL_REFERENCE_CENTERS = [
     ("Tunisia", "Tunus", "Centre de Maternité de Tunis & Özel IVF Klinikleri", "Referans Hastane & IVF", "Kadın Doğum & Üreme Genetiği", "Vizesiz erişim; Mikrogen NGS dış lab & onkoloji paneli iş birliği."),
     ("Greece", "Atina / Selanik", "Alexandra Hospital & Özel Yunanistan IVF Klinikleri", "Referans Hastane & IVF", "IVF & Onkoloji Genetiği", "Komşu AB pazarı; onkoloji genomik profilleme ve PGT-M iş birliği."),
     ("Romania", "Bükreş", "Spitalul Clinic Filantropia & Özel Bükreş IVF Klinikleri", "Kadın Doğum Hastanesi & IVF", "IVF, Embriyoloji & Genetik", "Vizesiz Balkan/AB pazarı; 17 gün Express NGS ve dış lab protokolü."),
+    ("Turkey", "Ankara / İstanbul / İzmir", "Türkiye İçi Referans Kadın Doğum, Onkoloji & Genetik Hekim Ağı", "Yurt İçi Referans Hekim & Klinik Ağı", "IVF, PGT-M, PGT-HLA & Onkoloji", "Türkiye içi doktor-doktora çapraz sevk ve Mikrogen NGS dış laboratuvar protokolü."),
 ]
 
 
 def get_all_world_b2b_partners():
-    """Returns a complete, honest B2B Hospital/Clinic/Doctor Discovery Directory covering ALL 195 world countries:
-    1) Original 22 detailed reference oncology/hospital records (14 countries)
-    2) 49 major reference IVF/oncology hospital entries for all remaining Excel & priority markets
-    3) Live X-Ray & Google Maps B2B discovery rows for all remaining world countries (reaching all 195 UN countries)
+    """Returns a complete, honest B2B Hospital/Clinic/Doctor Discovery Directory covering ALL 196 world countries
+    (195 countries + Türkiye), with bilingual Turkish+English names (e.g. 'Almanya (Germany)') and 0-case countries included.
     """
     from urllib.parse import quote_plus
     from data.travel_data_loader import get_full_travel_dataframe
+    from data.world_countries_tr import format_bilingual_country
 
     records = [dict(p) for p in DEFAULT_B2B_PARTNERS]
     covered_countries = set(p["country"] for p in records)
@@ -720,7 +720,7 @@ def get_all_world_b2b_partners():
                 "id": f"WLD-{len(records)+1:03d}",
                 "country": c_name,
                 "city": "Başkent / Büyük Şehirler",
-                "institution_name": f"{c_name} — IVF, Kadın Doğum & Onkoloji Merkezleri (Canlı Tarama)",
+                "institution_name": f"{format_bilingual_country(c_name)} — IVF, Kadın Doğum & Onkoloji Merkezleri (Canlı Tarama)",
                 "institution_type": "Ülke B2B Tarama Havuzu",
                 "contact_name": "Canlı LinkedIn & Google Haritalar Taraması",
                 "title": "Hekim / Klinik Direktörü Adayları",
@@ -729,19 +729,21 @@ def get_all_world_b2b_partners():
                 "email": "Canlı Tarama ile Bulunacak",
                 "linkedin_url": f"https://www.google.com/search?q={q_li}",
                 "website": f"https://www.google.com/maps/search/{q_maps}",
-                "market_info": f"Bölge: {reg}. {c_name} pazarında doktor, klinik ve hastane keşfi için tek tıkla canlı LinkedIn X-Ray ve Google Haritalar taraması hazırdır.",
+                "market_info": f"Bölge: {reg}. {format_bilingual_country(c_name)} pazarında doktor, klinik ve hastane keşfi için tek tıkla canlı LinkedIn X-Ray ve Google Haritalar taraması hazırdır.",
                 "status": "B2B Tarama Hazır (Canlı Arama Linki)",
                 "sample_logistics": "IATA 650 / Talep Üzerine",
                 "priority": "Yüksek" if ex_cnt > 0 else "Standart"
             })
             covered_countries.add(c_name)
 
-        # Attach excel_patients for smart sorting (GEN-ART's top markets always appear first!)
+        # Attach excel_patients and bilingual country_display for every record
         for r in records:
             r["excel_patients"] = int(excel_map.get(r["country"], 0))
-        records.sort(key=lambda x: (-x["excel_patients"], 0 if "Tarama Havuzu" not in x["institution_type"] else 1, x["country"]))
+            r["country_display"] = format_bilingual_country(r["country"])
+        records.sort(key=lambda x: (-x["excel_patients"], 0 if "Tarama Havuzu" not in x["institution_type"] else 1, x["country_display"]))
     except Exception:
         for r in records:
             r.setdefault("excel_patients", 0)
+            r["country_display"] = format_bilingual_country(r["country"])
 
     return records

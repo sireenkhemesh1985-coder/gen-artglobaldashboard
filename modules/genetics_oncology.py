@@ -22,10 +22,14 @@ def render_html(html_str):
     st.markdown(cleaned, unsafe_allow_html=True)
 
 def init_genetics_session_state():
-    """Initializes session state for genetic tests and full 195-country partner pipeline"""
+    """Initializes session state for genetic tests and full 196-country bilingual partner pipeline"""
     if "genetic_tests_db" not in st.session_state:
         st.session_state["genetic_tests_db"] = DEFAULT_GENETIC_TESTS.copy()
-    if "b2b_partners_db" not in st.session_state or len(st.session_state["b2b_partners_db"]) < 100:
+    if (
+        "b2b_partners_db" not in st.session_state
+        or len(st.session_state["b2b_partners_db"]) < 190
+        or "country_display" not in st.session_state["b2b_partners_db"][0]
+    ):
         st.session_state["b2b_partners_db"] = get_all_world_b2b_partners()
 
 def render_genetics_oncology():
@@ -267,11 +271,11 @@ def render_market_directory_tab():
     # Quick summary metrics for countries
     country_counts = pd.Series([p["country"] for p in partners]).value_counts()
     
-    # Filter Row
-    col_u, col_t, col_s, col_q = st.columns([1.1, 1.2, 1.1, 1.4])
+    # Filter Row (All 196 Countries in Bilingual TR / EN!)
+    col_u, col_t, col_s, col_q = st.columns([1.25, 1.15, 1.05, 1.35])
     with col_u:
-        country_options = ["Tüm Ülkeler"] + sorted(list(set(p["country"] for p in partners)))
-        sel_country = st.selectbox("Hedef Ülke:", country_options, index=0)
+        country_options = [f"Tüm Ülkeler ({len(set(p.get('country_display', p['country']) for p in partners))} Ülke)"] + sorted(list(set(p.get("country_display", p["country"]) for p in partners)))
+        sel_country = st.selectbox("Hedef Ülke (TR / EN):", country_options, index=0)
     with col_t:
         type_options = ["Tüm Kurum Tipleri"] + sorted(list(set(p["institution_type"] for p in partners)))
         sel_type = st.selectbox("Kurum Tipi:", type_options, index=0)
@@ -279,12 +283,12 @@ def render_market_directory_tab():
         status_options = ["Tüm Durumlar"] + sorted(list(set(p["status"] for p in partners)))
         sel_status = st.selectbox("İş Birliği Durumu:", status_options, index=0)
     with col_q:
-        search_kw = st.text_input("Kurum, Doktor veya Uzmanlık Ara:", placeholder="Örn: Charité, Eldar, Meme, Onkolog...")
+        search_kw = st.text_input("Kurum, Doktor, Ülke veya Uzmanlık Ara:", placeholder="Örn: Almanya, Japonya, Charité, Onkolog...")
 
     # Filter logic
     filtered_partners = partners
-    if sel_country != "Tüm Ülkeler":
-        filtered_partners = [p for p in filtered_partners if p["country"] == sel_country]
+    if not sel_country.startswith("Tüm Ülkeler"):
+        filtered_partners = [p for p in filtered_partners if p.get("country_display", p["country"]) == sel_country]
     if sel_type != "Tüm Kurum Tipleri":
         filtered_partners = [p for p in filtered_partners if p["institution_type"] == sel_type]
     if sel_status != "Tüm Durumlar":
@@ -293,7 +297,13 @@ def render_market_directory_tab():
         kw = search_kw.strip().lower()
         filtered_partners = [
             p for p in filtered_partners
-            if kw in p["institution_name"].lower() or kw in p["contact_name"].lower() or kw in p["city"].lower() or kw in p["specialty"].lower() or kw in p.get("market_info", "").lower()
+            if kw in p["country"].lower()
+            or kw in p.get("country_display", "").lower()
+            or kw in p["institution_name"].lower()
+            or kw in p["contact_name"].lower()
+            or kw in p["city"].lower()
+            or kw in p["specialty"].lower()
+            or kw in p.get("market_info", "").lower()
         ]
 
     # Action Toolbar: Count + Download Excel/CSV

@@ -12,6 +12,7 @@ import streamlit as st
 import pandas as pd
 from data.genetics_data import DEFAULT_B2B_PARTNERS, get_all_world_b2b_partners
 from data.travel_data_loader import get_full_travel_dataframe
+from data.world_countries_tr import format_bilingual_country
 from utils.components import render_kpi_card
 
 
@@ -122,8 +123,12 @@ SPECIALTY_PROFILES = {
 
 def render_b2b_doctor_finder():
     """Renders the integrated Doctor, Hospital & Clinic Finder + Live Synced 195-Country Directory + Market Expansion Playbook."""
-    # Ensure shared session state with Module 9 includes ALL 195 world countries
-    if "b2b_partners_db" not in st.session_state or len(st.session_state["b2b_partners_db"]) < 100:
+    # Ensure shared session state with Module 9 includes ALL 196 world countries (bilingual TR + EN)
+    if (
+        "b2b_partners_db" not in st.session_state
+        or len(st.session_state["b2b_partners_db"]) < 190
+        or "country_display" not in st.session_state["b2b_partners_db"][0]
+    ):
         st.session_state["b2b_partners_db"] = get_all_world_b2b_partners()
     partners_db = st.session_state["b2b_partners_db"]
 
@@ -131,8 +136,8 @@ def render_b2b_doctor_finder():
     if "_cached_world_travel_df" not in st.session_state:
         st.session_state["_cached_world_travel_df"] = get_full_travel_dataframe(load_real_clinical_dataset())
     travel_df = st.session_state["_cached_world_travel_df"]
-    total_world_countries = len(travel_df)
     total_unique_in_db = len(set(p["country"] for p in partners_db))
+    total_world_countries = total_unique_in_db
 
     _render_html(f"""
     <div style="background: linear-gradient(135deg, rgba(9, 34, 43, 0.95), rgba(14, 47, 59, 0.92)); border: 1.5px solid #00F0FF; border-radius: 12px; padding: 16px 20px; margin-bottom: 14px;">
@@ -145,15 +150,14 @@ def render_b2b_doctor_finder():
             </span>
         </div>
         <div style="font-size: 12.5px; color: #E2E8F0; line-height: 1.6;">
-            Ücretli Apollo/Sales Navigator araçlarına gerek kalmadan <b>dünyadaki tüm {total_world_countries} ülkede</b> <b>Kadın Doğum Uzmanları, IVF Direktörleri, Embriyologlar, Ürologlar, Onkologlar ve Hastaneleri</b> tek tıkla canlı olarak bulun; bulduğunuz hekimleri doğrudan GEN-ART havuzuna kaydedin ve <b>LinkedIn (<code>company/genart-global</code>) + E-posta</b> üzerinden ilk teması başlatın.
+            Ücretli Apollo/Sales Navigator araçlarına gerek kalmadan <b>dünyadaki tüm {total_world_countries} ülkede</b> (Excel vakası 0 olan tüm ülkeler + Türkiye dahil, Türkçe ve İngilizce aranabilir) <b>Kadın Doğum Uzmanları, IVF Direktörleri, Embriyologlar, Ürologlar, Onkologlar ve Hastaneleri</b> tek tıkla canlı olarak bulun ve havuza kaydedin.
         </div>
     </div>
     """)
 
     # =========================================================================
-    # SECTION 1: 1-CLICK LIVE DOCTOR & HOSPITAL FINDER (ALL 195 WORLD COUNTRIES!)
+    # SECTION 1: 1-CLICK LIVE DOCTOR & HOSPITAL FINDER (ALL 196 WORLD COUNTRIES, TR + EN!)
     # =========================================================================
-    # Build complete 195-country list (GEN-ART Excel countries pinned first with case counts, then all remaining world countries)
     world_country_options = []
     country_meta_lookup = {}
     excel_rows = travel_df[travel_df["excel_patients"] > 0].sort_values(by=["excel_patients", "country"], ascending=[False, True])
@@ -161,16 +165,20 @@ def render_b2b_doctor_finder():
 
     for _, r in excel_rows.iterrows():
         c_en = r["country"]
+        c_disp = format_bilingual_country(c_en)
         cnt = int(r["excel_patients"])
-        lbl = f"⭐ {c_en} ({cnt} Excel Vaka — {r['region']})"
+        lbl = f"⭐ {c_disp} — {cnt} Excel Vaka ({r['region']})"
         world_country_options.append(lbl)
-        country_meta_lookup[lbl] = {"en": c_en, "region": r["region"], "excel": cnt}
+        country_meta_lookup[lbl] = {"en": c_en, "disp": c_disp, "region": r["region"], "excel": cnt}
 
-    for _, r in other_rows.iterrows():
-        c_en = r["country"]
-        lbl = f"🌐 {c_en} ({r['region']})"
+    # Include Türkiye + all 141 0-case world countries in alphabetical Turkish order
+    zero_case_list = [("Turkey", "Türkiye / Domestic")] + [(r["country"], r["region"]) for _, r in other_rows.iterrows()]
+    zero_case_list.sort(key=lambda x: format_bilingual_country(x[0]))
+    for c_en, reg in zero_case_list:
+        c_disp = format_bilingual_country(c_en)
+        lbl = f"🌐 {c_disp} ({reg})"
         world_country_options.append(lbl)
-        country_meta_lookup[lbl] = {"en": c_en, "region": r["region"], "excel": 0}
+        country_meta_lookup[lbl] = {"en": c_en, "disp": c_disp, "region": reg, "excel": 0}
 
     # Helper to fetch rich regional hints if country belongs to one of the priority playbooks
     def _get_market_hint(c_en, region):
@@ -319,30 +327,35 @@ LinkedIn: linkedin.com/company/genart-global | Web: genart.com.tr""", language="
     df_p = pd.DataFrame(partners_db)
     if "excel_patients" not in df_p.columns:
         df_p["excel_patients"] = 0
+    if "country_display" not in df_p.columns:
+        df_p["country_display"] = df_p["country"].map(format_bilingual_country)
 
-    p_c0, p_c1, p_c2, p_c3 = st.columns([1.15, 1.05, 1.25, 0.85])
+    p_c0, p_c1, p_c2, p_c3 = st.columns([1.15, 1.25, 1.15, 0.8])
     with p_c0:
         scope_p = st.selectbox(
             "🌐 Kapsam:",
             [
-                f"🌍 Tüm Dünya ({total_unique_in_db} Ülke)",
+                f"🌍 Tüm Dünya ({total_unique_in_db} Ülke — 0 Vaka Dahil)",
                 "⭐ Excel Hasta Ülkeleri (54 Ülke)",
-                "🏥 Detaylı Referans Hastaneler (71+ Merkez)"
+                "🆕 Excel Vakası 0 Olan Yeni Pazarlar (142 Ülke)",
+                "🏥 Detaylı Referans Hastaneler (72+ Merkez)"
             ],
             index=0,
             key="b2b_dir_scope"
         )
+    # Build complete 196-country bilingual filter dropdown (ALWAYS includes ALL countries, including 0-case!)
+    all_bilingual_countries = sorted(df_p["country_display"].unique().tolist())
     with p_c1:
-        p_countries = [f"Tüm Ülkeler ({total_unique_in_db})"] + sorted(df_p["country"].unique().tolist())
-        sel_p_country = st.selectbox("🇺🇳 Ülkeye Göre Filtrele:", p_countries, index=0, key="b2b_dir_country")
+        p_countries = [f"Tüm Ülkeler ({len(all_bilingual_countries)} Ülke — TR/EN Ara)"] + all_bilingual_countries
+        sel_p_country = st.selectbox("🇺🇳 Ülkeye Göre Filtrele (Türkçe veya İngilizce Yazın):", p_countries, index=0, key="b2b_dir_country")
     with p_c2:
-        p_search = st.text_input("🔎 Hastane, Doktor, Şehir veya Ülke Ara:", placeholder="Örn: Germany, Japan, Bakü, Erbil, IVF...", key="b2b_dir_search")
+        p_search = st.text_input("🔎 Hastane, Doktor, Şehir veya Ülke Ara:", placeholder="Örn: Almanya, Mısır, Japonya, Bakü, Erbil...", key="b2b_dir_search")
     with p_c3:
         st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
         st.download_button(
             "📥 Tüm Listeyi İndir (.CSV)",
             data=df_p.to_csv(index=False).encode("utf-8-sig"),
-            file_name="GEN_ART_B2B_Tum_Dunya_Doktor_ve_Hastane_Havuzu.csv",
+            file_name="GEN_ART_B2B_Tum_Dunya_196_Ulke_Doktor_ve_Hastane.csv",
             mime="text/csv",
             use_container_width=True,
             key="dl_b2b_dir_mod4"
@@ -351,15 +364,18 @@ LinkedIn: linkedin.com/company/genart-global | Web: genart.com.tr""", language="
     view_p = df_p.copy()
     if scope_p.startswith("⭐ Excel"):
         view_p = view_p[view_p["excel_patients"] > 0]
+    elif scope_p.startswith("🆕 Excel Vakası 0"):
+        view_p = view_p[view_p["excel_patients"] == 0]
     elif scope_p.startswith("🏥 Detaylı"):
         view_p = view_p[~view_p["institution_type"].str.contains("Tarama Havuzu", case=False, na=False)]
 
     if not sel_p_country.startswith("Tüm Ülkeler"):
-        view_p = view_p[view_p["country"] == sel_p_country]
+        view_p = view_p[view_p["country_display"] == sel_p_country]
     if p_search.strip():
         sq = p_search.strip().lower()
         view_p = view_p[
             view_p["country"].str.lower().str.contains(sq, na=False)
+            | view_p["country_display"].str.lower().str.contains(sq, na=False)
             | view_p["institution_name"].str.lower().str.contains(sq, na=False)
             | view_p["contact_name"].str.lower().str.contains(sq, na=False)
             | view_p["city"].str.lower().str.contains(sq, na=False)
@@ -367,9 +383,11 @@ LinkedIn: linkedin.com/company/genart-global | Web: genart.com.tr""", language="
             | view_p["market_info"].str.lower().str.contains(sq, na=False)
         ]
 
+    st.caption(f"📊 Gösterilen: **{len(view_p)} kayıt** • **{view_p['country'].nunique()} ülke** (Toplam havuz: {len(df_p)} kayıt / {total_unique_in_db} dünya ülkesi)")
+
     st.dataframe(
-        view_p[["country", "excel_patients", "city", "institution_name", "contact_name", "specialty", "linkedin_url", "website", "status"]].rename(columns={
-            "country": "Ülke",
+        view_p[["country_display", "excel_patients", "city", "institution_name", "contact_name", "specialty", "linkedin_url", "website", "status"]].rename(columns={
+            "country_display": "Ülke (TR / EN)",
             "excel_patients": "Excel Vaka",
             "city": "Şehir",
             "institution_name": "Hastane / Klinik / Lab",
@@ -416,6 +434,8 @@ LinkedIn: linkedin.com/company/genart-global | Web: genart.com.tr""", language="
                     st.session_state["b2b_partners_db"].insert(0, {
                         "id": f"NEW-{len(st.session_state['b2b_partners_db']) + 1:02d}",
                         "country": n_country.strip(),
+                        "country_display": format_bilingual_country(n_country.strip()),
+                        "excel_patients": 0,
                         "city": n_city.strip() or "-",
                         "institution_name": n_inst.strip(),
                         "institution_type": "Özel Klinik / Hastane",
