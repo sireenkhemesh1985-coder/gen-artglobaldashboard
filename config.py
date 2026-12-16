@@ -152,11 +152,11 @@ IVF_TREATMENT_PROTOCOLS = [
         "name": "IVF + PGT (Embriyo Dondurmalı - 2 Aşamalı)",
         "original_text": "Ivf + pgt , with embrio freezing.",
         "start_day": "1. Aşama Adetin 2-3. günü / 2. Aşama 1-2 ay sonra",
-        "stay_days": 27, # 12 + 15
+        "stay_days": 15, # 12 + 3 (2 aşamalı toplam 15 gün)
         "first_stay": 12,
-        "second_stay": 15,
+        "second_stay": 3,
         "visits": 2,
-        "description": "1. Ziyaret: Adetin 2-3. günü başlar, 12 gün kalış (OPU + Biyopsi + Dondurma). 1-2 ay sonra 2. Ziyaret: 14-15 gün kalış ile donmuş embriyo transferi yapılır.",
+        "description": "Toplam 15 gün Ankara kalışı gerektirir. 1. Ziyaret: Adetin 2-3. günü başlar, 12 gün kalış (OPU + Biyopsi + Dondurma). 1-2 ay sonra 2. Ziyaret: Uzaktan hazırlık sonrası 3 gün kalış ile donmuş embriyo transferi yapılır.",
         "target_group": "Kalıtsal genetik hastalık (PGT-M/SR), translokasyon ve detaylı genetik tarama vakaları",
         "visa_req": "Çift girişli veya Çoklu (Multiple Entry) medikal vize gerektirir",
         "color": "#8B5CF6"
@@ -184,6 +184,18 @@ IVF_TREATMENT_PROTOCOLS = [
         "target_group": "Dondurulmuş embriyosu bulunan veya 2. aşamaya gelen hastalar",
         "visa_req": "Tek girişli 30 günlük vize yeterli",
         "color": "#10B981"
+    },
+    {
+        "id": "remote_monitoring",
+        "name": "Uzaktan Takip Protokolü (Remote Monitoring)",
+        "original_text": "Remote monitoring protocol (2 days in Ankara)",
+        "start_day": "Kendi ülkesinde başlar (GEN-ART hekim uzaktan takibi ile)",
+        "stay_days": 2,
+        "visits": 1,
+        "description": "Stimülasyon veya endometrium hazırlığı hastanın kendi ülkesinde yerel ultrason/kan testleriyle yapılır ve GEN-ART hekimlerimizce uzaktan yönetilir. Hasta yalnızca işlem/transfer için Ankara'ya gelir ve 2 gün kalışla sürecini tamamlar.",
+        "target_group": "İş veya aile nedeniyle uzun izin alamayan, minimum Ankara kalışı isteyen uluslararası hastalar",
+        "visa_req": "Tek girişli kısa süreli vize veya 2-3 günlük hafta sonu seyahati yeterli",
+        "color": "#F5821F"
     }
 ]
 CHANNELS = [

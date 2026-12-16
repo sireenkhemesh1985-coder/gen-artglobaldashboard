@@ -926,7 +926,8 @@ def render_protocols_performance(filtered_leads):
         "Standart IVF (Taze Transfer - 17 Gün)": 17,
         "Express PGT-A NGS (Taze Transfer - 17 Gün)": 17,
         "Donmuş Embriyo Transferi (FET - 15 Gün)": 15,
-        "IVF + PGT (Embriyo Dondurmalı - 12+15 Gün)": 27
+        "IVF + PGT (Embriyo Dondurmalı - 12+15 Gün)": 15,
+        "Uzaktan Takip Protokolü (2 Gün)": 2
     }
     visits_map = {
         "Standart IVF (Taze Transfer - 17 Gün)": "1 Ziyaret (Tek Seferlik)",

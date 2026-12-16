@@ -62,15 +62,15 @@ def render_travel_logistics(mcda_df, leads_df, protocols=None):
         render_flight_corridors(full_travel_df)
 
 def render_protocol_cards(protocols):
-    """Renders the 4 official clinical IVF treatment protocols from IVF SÜREÇLERİ.xlsx"""
+    """Renders the 5 official clinical IVF treatment protocols including Remote Monitoring (2 days)"""
     st.markdown("""
 <div class="section-card">
     <div class="section-header">
         <span>🧬 GEN-ART Klinik Tedavi Protokolleri ve Kalış Süreleri</span>
-        <span class="tag">IVF SÜREÇLERİ.xlsx Entegrasyonu</span>
+        <span class="tag">IVF SÜREÇLERİ.xlsx Entegrasyonu (5 Protokol)</span>
     </div>
     <div style="font-size: 13px; color: #CBD5E1; line-height: 1.5; margin-bottom: 16px;">
-        Kliniğin yurtdışı hastalarına uyguladığı 4 ana tedavi süreci, kalış süreleri ve operasyonel gereksinimler:
+        Kliniğin yurtdışı hastalarına uyguladığı 5 ana tedavi süreci (Uzaktan Takip dahil), kalış süreleri ve operasyonel gereksinimler:
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -164,26 +164,28 @@ def render_itinerary_calculator(protocols):
         )
         st.markdown(alert_html, unsafe_allow_html=True)
         
-    else: # 2-visit protocol (Freeze & FET later)
-        dep1 = clinic_start_date + timedelta(days=12)
+    else: # 2-visit protocol (Freeze & FET later — total 15 days in Ankara)
+        first_days = selected_proto.get("first_stay", 12)
+        second_days = selected_proto.get("second_stay", 3)
+        dep1 = clinic_start_date + timedelta(days=first_days)
         phase2_start = dep1 + timedelta(days=45)
         phase2_clinic = phase2_start + timedelta(days=2)
-        dep2 = phase2_clinic + timedelta(days=15)
+        dep2 = phase2_clinic + timedelta(days=second_days)
         
         c_r1, c_r2, c_r3, c_r4 = st.columns(4)
         with c_r1:
             render_kpi_card("1. Ziyaret Varış", arrival_date.strftime("%d.%m.%Y"), "Stimülasyon & OPU & Biyopsi", icon="1️⃣")
         with c_r2:
-            render_kpi_card("1. Ziyaret Dönüş", dep1.strftime("%d.%m.%Y"), "Embriyolar Donduruldu (12 Gün)", icon="🛫")
+            render_kpi_card("1. Ziyaret Dönüş", dep1.strftime("%d.%m.%Y"), f"Embriyolar Donduruldu ({first_days} Gün)", icon="🛫")
         with c_r3:
-            render_kpi_card("2. Ziyaret Dönüşü", phase2_clinic.strftime("%d.%m.%Y"), "1-2 Ay Sonra FET Hazırlığı", icon="2️⃣")
+            render_kpi_card("2. Ziyaret Varış", phase2_clinic.strftime("%d.%m.%Y"), "1-2 Ay Sonra Uzaktan Hazırlıkla FET", icon="2️⃣")
         with c_r4:
-            render_kpi_card("Nihai Transfer Dönüş", dep2.strftime("%d.%m.%Y"), "FET Transferi (15 Gün)", icon="👶", is_highlight=True)
+            render_kpi_card("Nihai Transfer Dönüş", dep2.strftime("%d.%m.%Y"), f"FET Transferi ({second_days} Gün • Toplam {first_days + second_days} Gün)", icon="👶", is_highlight=True)
             
         alert2_html = (
             f'<div style="background: rgba(245, 158, 11, 0.1); border-left: 4px solid #F59E0B; padding: 12px 16px; border-radius: 6px; font-size: 13px; color: #CBD5E1; margin-top: 14px;">'
-            f'⚠️ <b>2 Aşamalı Seyahat Uyarısı:</b> Bu protokol <b>2 ayrı Ankara seyahati</b> gerektirir. '
-            f'İlk ziyaret <b>{arrival_date.strftime("%d.%m.%Y")} - {dep1.strftime("%d.%m.%Y")}</b> (12 gün); ikinci ziyaret yaklaşık <b>{phase2_clinic.strftime("%d.%m.%Y")} - {dep2.strftime("%d.%m.%Y")}</b> (15 gün) olacaktır. '
+            f'⚠️ <b>2 Aşamalı Seyahat Uyarısı (Toplam {first_days + second_days} Gün):</b> Bu protokol <b>2 ayrı Ankara seyahati</b> gerektirir. '
+            f'İlk ziyaret <b>{arrival_date.strftime("%d.%m.%Y")} - {dep1.strftime("%d.%m.%Y")}</b> ({first_days} gün); ikinci ziyaret yaklaşık <b>{phase2_clinic.strftime("%d.%m.%Y")} - {dep2.strftime("%d.%m.%Y")}</b> ({second_days} gün) olacaktır. '
             f'Hastaya <b>Çoklu Girişli (Multiple Entry) medikal vize</b> düzenlenmeli ve iki ayrı uçuş bileti bütçesi bildirilmelidir.'
             f'</div>'
         )
