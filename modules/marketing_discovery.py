@@ -4,6 +4,8 @@ Analyzes GA4 traffic, Google Search Console terms, Google Ads & Meta campaigns.
 Focuses on clinical segmentation (PGT, Male Infertility, Repeated IVF Failures) to evaluate which channels produce actual treatments rather than empty clicks.
 """
 
+import json
+import html
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -11,6 +13,7 @@ import plotly.graph_objects as go
 from config import THEME_COLORS, CLINICAL_SEGMENTS
 from utils.components import render_kpi_card
 from utils.ai_advisor import generate_marketing_ai_response
+from utils.ai_memory_store import load_ai_memories, delete_ai_memory
 from modules.blog_seo_strategy import render_blog_seo_strategy
 from modules.video_timing_strategy import render_video_timing_strategy
 from modules.b2b_doctor_finder import render_b2b_doctor_finder
@@ -702,11 +705,15 @@ def render_competitor_ad_intelligence():
 
 def render_competitor_ai_assistant():
     """
-    Renders the Interactive AI Marketing & Competitor Intelligence Consultant chat interface.
-    Allows users to ask questions, request extra info about competitors, budgets, channels, and strategies.
+    Renders the Interactive AI Marketing & Competitor Intelligence Consultant chat interface
+    with Dual-Mode (Soru Sor + Yorum / Hafızaya Kaydet) and a separate persistent disk-backed
+    AI Memory & Market Notes Bank (data/ai_memory_bank.json).
     """
     st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
-    
+
+    saved_memories = load_ai_memories()
+    mem_count = len(saved_memories)
+
     # Initialize session state for AI chat
     if "marketing_ai_chat_history" not in st.session_state or not st.session_state["marketing_ai_chat_history"]:
         st.session_state["marketing_ai_chat_history"] = [
@@ -714,41 +721,44 @@ def render_competitor_ai_assistant():
                 "role": "assistant",
                 "content": (
                     "👋 **Merhaba! Ben GEN-ART Büyüme, Rekabet İstihbaratı ve Dijital Pazarlama AI Danışmanıyım.**\n\n"
-                    "Rakiplerimizin reklam stratejileri (Bahçeci, Memorial, Acıbadem vb.), Google Ads & Meta bütçe dağılımları, "
-                    "hedef ülke pazarları (Almanya, Irak, Azerbaycan, Körfez) ve GEN-ART'ın kendi **Mikrogen genetik laboratuvarı** ile **17 günlük Express NGS** avantajını "
-                    "nasıl pazarlayacağınız konusunda sorularınızı yanıtlamaya hazırım.\n\n"
-                    "👇 Aşağıdaki hazır istihbarat sorularından birine tıklayabilir veya dilediğiniz soruyu yazabilirsiniz:"
+                    "Burada iki şeyi tek yerden yapabilirsiniz:\n"
+                    "1. **💬 Soru Sor & Stratejik Yorum Al:** Rakipler (Bahçeci, Memorial, Acıbadem, Anatolia vb.), bütçe, ülke pazarları ve **24 saat Express PGT-A / 17 gün taze transfer** stratejileri hakkında anında analiz alın.\n"
+                    "2. **🧠 Kalıcı Hafızaya Kaydet + Yorum & Öneri Al:** Marka metinlerinizi, klinik üstünlüklerinizi veya pazar notlarınızı ayrı **Kalıcı AI Hafıza Sistemine** (`data/ai_memory_bank.json`) kaydedin; sistem hem anında stratejik yorum/öneri üretsin hem de gelecekteki tüm önerilerde bu bilgileri otomatik hatırlasın.\n\n"
+                    f"📌 *Şu anda ayrı kalıcı hafıza sisteminde **{mem_count} kayıt** aktif olarak yüklüdür.*"
                 )
             }
         ]
-    
+
     # Container Header
-    render_html("""
+    render_html(f"""
     <div style="background: linear-gradient(135deg, rgba(9, 34, 43, 0.95), rgba(14, 47, 59, 0.95)); border: 2px solid #00F0FF; box-shadow: 0 4px 25px rgba(0, 240, 255, 0.2); border-radius: 14px; padding: 18px 22px; margin-bottom: 16px;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <div style="display: flex; align-items: center; gap: 12px;">
                 <span style="font-size: 26px;">🤖</span>
                 <div>
                     <h3 style="color: #00F0FF; font-size: 17px; font-weight: 800; margin: 0;">
-                        GEN-ART AI Rakip & Dijital Pazarlama Danışmanı (İnteraktif Soru-Cevap)
+                        GEN-ART AI Rakip, Pazarlama Danışmanı &amp; Kalıcı Hafıza Sistemi (Soru + Yorum)
                     </h3>
                     <div style="font-size: 12px; color: #94A3B8; margin-top: 3px;">
-                        Rakiplerin zayıf noktaları, hedef ülke stratejileri, Google Ads/Meta bütçeleri ve 17 gün Express NGS avantajı hakkında anında bilgi alın
+                        Soru sorun, marka metinlerinizi yorumlatın ve ülke bazlı kalıcı hafıza bankasına kaydederek ilerideki tüm önerilere dahil edin
                     </div>
                 </div>
             </div>
-            <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <span style="background: rgba(16, 185, 129, 0.2); border: 1px solid #10B981; color: #6EE7B7; font-size: 11px; padding: 4px 10px; border-radius: 6px; font-weight: 700;">
-                    🟢 Canlı Soru-Cevap Aktif
+                    🟢 Soru + Yorum Aktif
+                </span>
+                <span style="background: rgba(245, 130, 31, 0.2); border: 1px solid #F5821F; color: #FFA34D; font-size: 11px; padding: 4px 10px; border-radius: 6px; font-weight: 700;">
+                    🧠 {mem_count} Kalıcı Hafıza Kaydı
                 </span>
             </div>
         </div>
     </div>
     """)
-    
+
     # Quick Action Prompt Chips (Interactive Buttons)
     st.markdown("<div style='font-size: 12.5px; font-weight: 700; color: #FFA34D; margin-bottom: 8px;'>💡 Hızlı İstihbarat & Büyüme Soruları (Tıklayarak Anında Sorun):</div>", unsafe_allow_html=True)
-    
+
     q_col1, q_col2 = st.columns(2)
     with q_col1:
         if st.button("🎯 Bahçeci'ye Karşı Google Search & Reklam Stratejisi", key="btn_ai_bahceci", use_container_width=True):
@@ -760,16 +770,16 @@ def render_competitor_ai_assistant():
         if st.button("📱 Irak & Körfez İçin Meta Reels mi Google Ads mi?", key="btn_ai_iraq_meta", use_container_width=True):
             st.session_state["pending_ai_query"] = "Irak ve Körfez pazarı için Meta Reels mi Google Ads mi öncelikli olmalı, hangi Arapça formatlar tutar?"
             st.rerun()
-        if st.button("🇩🇪 Almanya'da PGT-A Yasağını Fırsata Çevirme", key="btn_ai_germany_pgt", use_container_width=True):
-            st.session_state["pending_ai_query"] = "Almanya'da Embriyo Koruma Kanunu ve PGT-A yasağını GEN-ART lehine nasıl kullanırız, Almanca/İngilizce reklam nasıl kurgulanmalı?"
+        if st.button("🇩🇪 Almanya'da PGT-A Yasağını & 24 Saat Express PGT-A'yı Fırsata Çevirme", key="btn_ai_germany_pgt", use_container_width=True):
+            st.session_state["pending_ai_query"] = "Almanya'da Embriyo Koruma Kanunu ve PGT-A yasağını, hafızadaki 24 saat Express PGT-A ve mikroskop metnimizle GEN-ART lehine nasıl kullanırız?"
             st.rerun()
 
     with q_col2:
         if st.button("🚀 Aylık €3.500 Bütçeyle Sıfırdan Reklama Nereden Başlamalıyız?", key="btn_ai_budget", use_container_width=True):
             st.session_state["pending_ai_query"] = "Kliniğimizin şu anda €0 reklam harcaması var. Aylık €3.500 test bütçesiyle nereden başlamalıyız, Ticaret Bakanlığı %60 teşviki nasıl işler?"
             st.rerun()
-        if st.button("🧬 17 Günlük Express NGS Avantajını Reklamda Nasıl Konumlandıralım?", key="btn_ai_express_ngs", use_container_width=True):
-            st.session_state["pending_ai_query"] = "Mikrogen laboratuvarımızın 17 günlük Express NGS taze transfer avantajını rakiplerin dondurma protokollerine karşı reklamlarda nasıl öne çıkarabiliriz?"
+        if st.button("🧬 24 Saat Express PGT-A & 17 Gün Avantajını Reklamda Nasıl Konumlandıralım?", key="btn_ai_express_ngs", use_container_width=True):
+            st.session_state["pending_ai_query"] = "Mikrogen laboratuvarımızın 24 saatte sonuç veren Express PGT-A ve 17 günlük taze transfer avantajını reklamlarda nasıl öne çıkarabiliriz?"
             st.rerun()
         if st.button("🏛️ Anatolia & Gürgan'a Karşı Ankara'da Nasıl Ayrışırız?", key="btn_ai_ankara_comp", use_container_width=True):
             st.session_state["pending_ai_query"] = "Ankara yerelindeki rakiplerimiz Anatolia (Prof. Hakan Yaralı) ve Gürgan Clinic'e karşı yurt içi ve yurt dışı pazarlarda nasıl ayrışırız?"
@@ -780,6 +790,10 @@ def render_competitor_ai_assistant():
 
     # Check for pending query from button click
     new_query = None
+    save_flag = False
+    selected_market = None
+    selected_category = "Soru & Yorum / Marka Notu"
+
     if "pending_ai_query" in st.session_state and st.session_state["pending_ai_query"]:
         new_query = st.session_state.pop("pending_ai_query")
 
@@ -790,50 +804,189 @@ def render_competitor_ai_assistant():
             with st.chat_message(msg["role"]):
                 st.markdown(msg["content"])
 
-    # User Input Form
-    st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+    # Dual-Purpose Input Form: Soru Sor & Yorum Al OR Kalıcı Hafızaya Kaydet + Stratejik Öneri Al
+    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
     with st.form("marketing_ai_chat_form", clear_on_submit=True):
-        f_col1, f_col2, f_col3 = st.columns([4, 1, 0.8])
-        with f_col1:
-            typed_query = st.text_input(
-                "AI Danışmanına Soru Sorun:",
-                placeholder="Örn: Bahçeci'nin Irak reklamları için hangi Arapça kelimeleri seçmeliyiz? / Memorial'a karşı Dr. Ayla'yı nasıl öne çıkarırız?",
-                label_visibility="collapsed"
+        mode_col, market_col, cat_col = st.columns([1.8, 1.2, 1.2])
+        with mode_col:
+            interaction_mode = st.radio(
+                "Gönderim Modu:",
+                [
+                    "💬 Soru Sor & Yorum Al",
+                    "🧠 Hafızaya Kaydet + Stratejik Yorum & Öneri Al (Kalıcı Kayıt)"
+                ],
+                horizontal=True,
+                key="ai_interaction_mode"
             )
-        with f_col2:
-            submit_btn = st.form_submit_button("🚀 Soruyu Gönder", use_container_width=True)
-        with f_col3:
-            clear_btn = st.form_submit_button("🗑️ Temizle", use_container_width=True)
+        with market_col:
+            market_choice = st.selectbox(
+                "Hedef Pazar (Hafıza Etiketi):",
+                [
+                    "Otomatik Algıla",
+                    "🇩🇪 Almanya (Germany)",
+                    "🇮🇶 Irak & Körfez (MENA)",
+                    "🇦🇿 Azerbaycan & CIS",
+                    "🇬🇧🇺🇸 Avrupa & ABD",
+                    "🇹🇷 Türkiye",
+                    "🌍 Genel Marka & Tüm Pazarlar"
+                ],
+                index=0,
+                key="ai_memory_market_select"
+            )
+        with cat_col:
+            category_choice = st.selectbox(
+                "Kayıt Kategorisi:",
+                [
+                    "Soru & Yorum / Marka Notu",
+                    "Marka Mesajı & Slogan",
+                    "Klinik Üstünlük",
+                    "Rakip Gözlemi",
+                    "Reklam & Sosyal Medya Notu"
+                ],
+                index=0,
+                key="ai_memory_category_select"
+            )
+
+        typed_query = st.text_area(
+            "AI Danışmanına Soru Sorun veya Kalıcı Hafızaya Alınacak Yorum/Metni Yapıştırın:",
+            height=95,
+            placeholder=(
+                "Soru sorabilir VEYA uzun bir marka/pazar metnini yapıştırıp yorum + kalıcı kayıt alabilirsiniz.\n"
+                "İpucu: Metnin içinde 'hafızaya al' veya 'kaydet' yazarsanız sistem otomatik olarak ayrı kalıcı hafızaya da kaydeder."
+            ),
+            label_visibility="collapsed"
+        )
+
+        btn_c1, btn_c2, btn_c3 = st.columns([2.2, 2.2, 1.0])
+        with btn_c1:
+            submit_btn = st.form_submit_button("🚀 Gönder (Sor / Yorumla)", use_container_width=True, type="primary")
+        with btn_c2:
+            save_and_comment_btn = st.form_submit_button("🧠 Kalıcı Hafızaya Kaydet & Öneri Üret", use_container_width=True)
+        with btn_c3:
+            clear_btn = st.form_submit_button("🗑️ Sohbeti Temizle", use_container_width=True)
 
     if clear_btn:
         st.session_state["marketing_ai_chat_history"] = []
         st.rerun()
 
-    if submit_btn and typed_query.strip():
+    if (submit_btn or save_and_comment_btn) and typed_query.strip():
         new_query = typed_query.strip()
+        save_flag = bool(save_and_comment_btn) or ("Hafızaya Kaydet" in interaction_mode)
+        selected_market = market_choice
+        selected_category = category_choice
 
     # Process new query if any
     if new_query:
-        st.session_state["marketing_ai_chat_history"].append({"role": "user", "content": new_query})
-        
+        badge_prefix = "🧠 **[Hafıza Kaydı + Yorum]** " if save_flag else ""
+        st.session_state["marketing_ai_chat_history"].append({"role": "user", "content": f"{badge_prefix}{new_query}"})
+
         # Optional API key from session state if configured
         user_key = st.session_state.get("gemini_user_api_key", None)
-        
-        with st.spinner("GEN-ART Klinik ve Rekabet AI Motoru yanıt hazırlıyor..."):
+
+        with st.spinner("GEN-ART Klinik, Rekabet ve Kalıcı Hafıza AI Motoru yanıt hazırlıyor..."):
             ai_reply = generate_marketing_ai_response(
                 new_query,
                 chat_history=st.session_state["marketing_ai_chat_history"],
-                custom_api_key=user_key
+                custom_api_key=user_key,
+                save_to_memory=save_flag,
+                memory_market=selected_market,
+                memory_category=selected_category
             )
-        
+
         st.session_state["marketing_ai_chat_history"].append({"role": "assistant", "content": ai_reply})
         st.rerun()
+
+    # Dedicated Persistent AI Memory Bank Panel (Separate System on Disk)
+    st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
+    saved_memories = load_ai_memories()
+    with st.expander(f"🧠 Kalıcı AI Hafıza & Pazar Notları Sistemi ({len(saved_memories)} Kayıt — data/ai_memory_bank.json)", expanded=True):
+        render_html("""
+        <div style="font-size: 12px; color: #CBD5E1; line-height: 1.55; margin-bottom: 10px;">
+            Bu alan sohbet geçmişinden <b>tamamen ayrı, diske kalıcı kaydedilen</b> marka hafıza sistemidir. Buradaki tüm pazar notları, sloganlar ve klinik mesajlar AI Danışmanı ile LinkedIn Yorum Stüdyosu tarafından gelecek önerilerde otomatik hatırlanır.
+        </div>
+        """)
+
+        if not saved_memories:
+            st.info("Henüz kalıcı hafızaya kayıt eklenmedi. Yukarıdaki '🧠 Kalıcı Hafızaya Kaydet & Öneri Üret' butonuyla ilk pazar notunuzu ekleyebilirsiniz.")
+        else:
+            all_markets = sorted(list({m.get("market", "🌍 Genel Marka & Tüm Pazarlar") for m in saved_memories}))
+            mf_c1, mf_c2, mf_c3 = st.columns([2.2, 1.1, 1.1])
+            with mf_c1:
+                filter_market = st.selectbox("🌍 Pazara Göre Filtrele:", ["Tüm Pazarlar"] + all_markets, key="ai_mem_filter_market")
+            filtered_mems = [m for m in saved_memories if filter_market == "Tüm Pazarlar" or m.get("market") == filter_market]
+
+            mem_df = pd.DataFrame([
+                {
+                    "ID": m.get("id", ""),
+                    "Tarih": m.get("created_at", ""),
+                    "Pazar": m.get("market", ""),
+                    "Kategori": m.get("category", ""),
+                    "Başlık": m.get("title", ""),
+                    "İçerik": m.get("content", "")
+                }
+                for m in filtered_mems
+            ])
+            with mf_c2:
+                st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
+                st.download_button(
+                    "📥 Hafızayı İndir (.CSV)",
+                    data=mem_df.to_csv(index=False).encode("utf-8-sig"),
+                    file_name="GEN_ART_AI_Kalici_Hafiza.csv",
+                    mime="text/csv",
+                    use_container_width=True,
+                    key="dl_ai_mem_csv"
+                )
+            with mf_c3:
+                st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
+                st.download_button(
+                    "📥 Yedek İndir (.JSON)",
+                    data=json.dumps(filtered_mems, ensure_ascii=False, indent=2).encode("utf-8"),
+                    file_name="GEN_ART_AI_Kalici_Hafiza.json",
+                    mime="application/json",
+                    use_container_width=True,
+                    key="dl_ai_mem_json"
+                )
+
+            for m in filtered_mems:
+                m_id = m.get("id", "MEM")
+                m_market = html.escape(m.get("market", ""))
+                m_cat = html.escape(m.get("category", ""))
+                m_date = html.escape(m.get("created_at", ""))
+                m_title = html.escape(m.get("title", ""))
+                m_content_html = html.escape(m.get("content", "")).replace("\n", "<br>")
+
+                render_html(f"""
+                <div style="background: rgba(9, 34, 43, 0.85); border: 1px solid rgba(0, 240, 255, 0.35); border-left: 4px solid #F5821F; border-radius: 10px; padding: 12px 15px; margin-top: 8px; margin-bottom: 6px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px;">
+                        <span style="font-size: 13px; font-weight: 800; color: #00F0FF;">📌 {m_id} — {m_title}</span>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <span style="background: rgba(245, 130, 31, 0.2); border: 1px solid #F5821F; color: #FFA34D; font-size: 10.5px; padding: 2px 8px; border-radius: 5px; font-weight: 700;">{m_market}</span>
+                            <span style="background: rgba(21, 115, 109, 0.3); border: 1px solid #18AEBB; color: #E2E8F0; font-size: 10.5px; padding: 2px 8px; border-radius: 5px;">{m_cat}</span>
+                            <span style="font-size: 10.5px; color: #94A3B8; padding-top: 2px;">🕒 {m_date}</span>
+                        </div>
+                    </div>
+                    <div style="font-size: 12.2px; color: #E2E8F0; line-height: 1.55;">{m_content_html}</div>
+                </div>
+                """)
+                act_c1, act_c2, act_c3 = st.columns([2.2, 2.2, 1.0])
+                with act_c1:
+                    if st.button(f"✨ {m_id} Kaydına Göre Reklam & Kampanya Önerisi Al", key=f"btn_use_mem_{m_id}", use_container_width=True):
+                        st.session_state["pending_ai_query"] = f"Hafızadaki {m_id} ({m.get('market')}) kaydımıza göre reklam kancaları, Google Ads kelimeleri ve Reels önerisi üret."
+                        st.rerun()
+                with act_c2:
+                    if st.button(f"💼 {m_id} Metnini LinkedIn Yorum Stüdyosuna Aktar", key=f"btn_li_mem_{m_id}", use_container_width=True):
+                        st.session_state["li_post_draft_input"] = m.get("content", "")
+                        st.success(f"✅ {m_id} metni '💼 LinkedIn Yorum Öneri Üreticisi' sekmesindeki kutuya aktarıldı!")
+                with act_c3:
+                    if st.button(f"🗑️ Sil", key=f"btn_del_mem_{m_id}", use_container_width=True):
+                        delete_ai_memory(m_id)
+                        st.rerun()
 
     # Optional Live Gemini API Key Config Expander
     with st.expander("🔑 Canlı Gemini API Yapılandırması (Opsiyonel)", expanded=False):
         st.markdown("""
         <div style="font-size: 11.5px; color: #94A3B8; margin-bottom: 6px;">
-            Sistem varsayılan olarak kliniğimizin tüm gerçek veritabanı (yabancilar4.xlsx), 8 rakip istihbaratı ve medikal pazarlama kurallarını içeren <b>Yerleşik Uzman AI Motorunu</b> kullanır. Dilerseniz kendi Google Gemini API anahtarınızı girerek genel dil modelini de devreye alabilirsiniz:
+            Sistem varsayılan olarak kliniğimizin tüm gerçek veritabanı (yabancilar4.xlsx), 8 rakip istihbaratı, <b>kalıcı AI hafıza bankası</b> ve medikal pazarlama kurallarını içeren <b>Yerleşik Uzman AI Motorunu</b> kullanır. Dilerseniz kendi Google Gemini API anahtarınızı girerek genel dil modelini de devreye alabilirsiniz:
         </div>
         """, unsafe_allow_html=True)
         k_c1, k_c2 = st.columns([3, 1])

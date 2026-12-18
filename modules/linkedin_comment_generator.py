@@ -12,6 +12,7 @@ import urllib.request
 from datetime import datetime
 import streamlit as st
 from utils.components import render_kpi_card
+from utils.ai_memory_store import load_ai_memories
 
 
 def _render_html(html_str: str):
@@ -40,17 +41,17 @@ SAMPLE_LINKEDIN_POSTS = {
 TOPIC_PROFILES = [
     {
         "id": "express_ngs",
-        "keywords": ["17 gün", "17 gun", "17-day", "express ngs", "taze transfer", "fresh transfer", "tek seyahat", "single trip", "iki kez uç", "fly twice", "dondur"],
-        "label_tr": "17 Gün Express NGS & Tek Seyahat",
-        "label_en": "17-Day Express NGS & Single-Trip IVF",
-        "insight_tr": "Yerinde Mikrogen genetik laboratuvarı sayesinde dış kargo ve 4 haftalık bekleme süresi ortadan kalktığında, çiftler hem 2. uçuş maliyetinden (€3.000+) hem de aylarca süren belirsizlik stresinden kurtuluyor.",
-        "insight_en": "Having the accredited Mikrogen genetics lab inside the clinic removes external shipping delays—saving international couples both a second flight (€3,000+) and weeks of waiting.",
-        "insight_de": "Durch das hauseigene Mikrogen-Genetiklabor in Ankara entfallen externe Laborlaufzeiten und ein zweiter Flug—das spart Zeit, Kosten und Stress.",
-        "insight_ar": "وجود مختبر ميكروجين الجيني داخل المركز في أنقرة يلغي انتظار الشحن الخارجي ويوفر على الزوجين تكلفة وعناء السفر مرة ثانية.",
-        "question_tr": "Sizce uluslararası tüp bebek hastaları için en belirleyici faktör hangisi: tek seyahatte tamamlanan Express NGS hızı mı, yoksa tüm sürecin aynı kıdemli hekimle yürütülmesi mi?",
-        "question_en": "For colleagues working with cross-border fertility patients: what creates the biggest friction for your couples right now—multi-trip travel logistics, or genetic lab turnaround times?",
-        "question_de": "Was ist für internationale Kinderwunschpaare aus Ihrer Erfahrung die größere Hürde: der Zeitaufwand mehrerer Reisen oder gesetzliche Einschränkungen bei der genetischen Diagnostik?",
-        "question_ar": "من واقع خبرتكم مع المرضى القادمين للعلاج من الخارج: ما التحدي الأكبر برأيكم؟ تكرار السفر أم طول مدة انتظار نتائج الفحص الجيني للأجنة؟"
+        "keywords": ["17 gün", "17 gun", "17-day", "24 saat", "24-hour", "24 stunden", "express ngs", "express pgt", "pgt-a", "down sendrom", "mikroskop", "taze transfer", "fresh transfer", "tek seyahat", "single trip", "iki kez uç", "fly twice", "dondur"],
+        "label_tr": "24 Saat Express PGT-A & 17 Gün Tek Seyahat",
+        "label_en": "24-Hour Express PGT-A & Single-Trip IVF",
+        "insight_tr": "Mikroskop embriyonun kromozomal yapısını tek başına göstermez; yerinde Mikrogen genetik laboratuvarımızda Express PGT-A sonuçları yalnızca 24 saat içinde hazır olduğu için zaman kaybı ve 2. seyahat yükü olmadan sağlıklı embriyo transferi planlanır. (GEN-ART — Bilimin ışığında, geleceğe umutla.)",
+        "insight_en": "Microscopy alone cannot reveal an embryo's chromosomal health; with our in-house Mikrogen genetics lab delivering Express PGT-A results in just 24 hours, couples avoid external delays and complete transfer without a second flight.",
+        "insight_de": "Ein Mikroskop allein zeigt die chromosomale Gesundheit eines Embryos nicht. Mit GEN-ART Express PGT-A in Ankara liegen die genetischen Ergebnisse bereits nach 24 Stunden vor – ohne wochenlanges Warten und ohne zweiten Flug.",
+        "insight_ar": "المجهر وحده لا يكشف البنية الكروموسومية للجنين؛ ومع تقنية Express PGT-A في مختبرنا الداخلي بأنقرة تصدر النتائج الجينية خلال 24 ساعة فقط لتخطيط نقل الأجنة السليمة دون تأخير.",
+        "question_tr": "Sizce uluslararası tüp bebek hastaları için en belirleyici fark hangisi: Express PGT-A sonucunun yalnızca 24 saatte çıkması mı, yoksa tüm sürecin aynı kıdemli hekimle tek seyahatte tamamlanması mı?",
+        "question_en": "For colleagues working with cross-border fertility patients: what creates the biggest relief for your couples right now—24-hour Express PGT-A turnaround, or avoiding multi-trip travel logistics?",
+        "question_de": "Was ist für internationale Kinderwunschpaare aus Ihrer Erfahrung der größte Unterschied: 24-Stunden-Express-PGT-A-Ergebnisse oder eine planbare Behandlung in nur einer Reise?",
+        "question_ar": "من واقع خبرتكم مع المرضى القادمين من الخارج: ما العامل الأكثر راحة للأزواج؟ صدور نتائج Express PGT-A خلال 24 ساعة أم إتمام العلاج في رحلة واحدة؟"
     },
     {
         "id": "b2b_referral",
@@ -532,6 +533,23 @@ def render_linkedin_comment_generator():
         if st.button("🗑️ Temizle", key="li_sample_clear", use_container_width=True):
             st.session_state["li_post_draft_input"] = ""
             st.rerun()
+
+    # Load directly from Persistent AI Memory Bank (data/ai_memory_bank.json)
+    saved_mems = load_ai_memories()
+    if saved_mems:
+        mem_options = {f"{m.get('id')} • {m.get('market')} — {m.get('title')}": m.get("content", "") for m in saved_mems}
+        ml_c1, ml_c2 = st.columns([3.3, 1.1])
+        with ml_c1:
+            chosen_mem_label = st.selectbox(
+                "🧠 Kalıcı AI Hafızasından Kayıtlı Marka Metni Yükle (İsteğe Bağlı):",
+                list(mem_options.keys()),
+                key="li_load_mem_select"
+            )
+        with ml_c2:
+            st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
+            if st.button("📥 Hafızadan Yükle", key="btn_li_load_mem", use_container_width=True):
+                st.session_state["li_post_draft_input"] = mem_options[chosen_mem_label]
+                st.rerun()
 
     # Main Input Area
     post_text = st.text_area(

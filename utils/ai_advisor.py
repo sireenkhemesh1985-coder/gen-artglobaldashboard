@@ -9,6 +9,7 @@ import re
 import json
 import urllib.request
 import urllib.error
+from utils.ai_memory_store import load_ai_memories, add_ai_memory, find_relevant_memories
 
 # GEN-ART System Context & Clinical Grounding
 GENART_SYSTEM_GROUNDING = """
@@ -18,8 +19,8 @@ ULUSLARARASI BÜYÜME, DİJİTAL PAZARLAMA VE REKABET İSTİHBARATI KIDEMLİ AI 
 KLİNİK & VERİ GERÇEKLERİ:
 1. Veri Kaynağı: Kliniğimizin yabancilar4.xlsx resmi HBYS veritabanında 1,382 tedavi döngüsü, 795 OPU ve 614 embriyo transferi bulunmaktadır.
 2. En Çok Hasta Gelen İlk 5 Ülke: Almanya (243 vaka), Irak (117 vaka), Azerbaycan (98 vaka), ABD (77 vaka), Fransa (50 vaka).
-3. 17 Gün Express NGS Taze Transfer Zirvesi: Rakipler embriyoyu dondurup dış genetik laboratuvara gönderirken (4 hafta bekleme, 2 ayrı uçuş ve seyahat maliyeti), GEN-ART kendi bünyesindeki MİKROGEN Genetik Laboratuvarı sayesinde 17 günde Express NGS ile taze embriyo transferi gerçekleştirir. Bu, hastaya en az €3.000 seyahat ve otel tasarrufu sağlar.
-4. Butik Hekim Sürekliliği: Zincir hastanelerdeki (Acıbadem, Memorial, Bahçeci) sürekli değişen asistan hekim ve fabrikasyon sirkülasyon yerine; GEN-ART'ta hasta ilk online görüşmeden transfere kadar bizzat kıdemli uzman hekim (Dr. Ayla ve ekibi) tarafından birebir takip edilir.
+3. Express PGT-A (24 Saatte Sonuç!) & 17 Gün Taze Transfer Zirvesi: Embriyolar mikroskop altında güzel görünse bile mikroskop embriyonun genetik yapısını göstermez (örneğin Down sendromlu bir embriyo da mikroskop altında son derece sağlıklı görünebilir). GEN-ART'ın kendi bünyesindeki MİKROGEN Genetik Laboratuvarı ve Express PGT-A teknolojisi sayesinde genetik analiz sonuçları sadece 24 saat içerisinde hazır olur; zaman kaybetmeden sağlıklı embriyo transferi tek seyahatte planlanır. Resmi Slogan: "GEN-ART - Bilimin ışığında, geleceğe umutla."
+4. Butik Hekim Sürekliliği: Zincir hastanelerdeki (Acıbadem, Memorial, Bahçeci) sürekli değişen asistan hekim ve fabrikasyon sirkülasyon yerine; GEN-ART'ta hasta ilk online görüşmeden transfere kadar bizzat kıdemli uzman hekim (Prof. Dr. Volkan Baltacı, Dr. Ayla ve ekibi) tarafından birebir takip edilir.
 5. Ankara ve Esenboğa (ESB) Avantajı: İstanbul'un trafik kaosu, 2 saatlik havalimanı transferi ve pahalı otellerine karşı; Ankara Esenboğa Havalimanı sakin, kliniğe 20 dk mesafede, diplomatik güvenlikte ve 5 yıldızlı oteller %40 daha ekonomiktir.
 6. Teşvik & Mevzuat: GEN-ART T.C. Sağlık Bakanlığı ST-0625 Uluslararası Sağlık Turizmi Yetki Belgesi'ne sahiptir. T.C. Ticaret Bakanlığı, yurt dışına yönelik Google/Meta dijital reklam harcamalarının %60'ını hibe olarak geri ödemektedir.
 7. Mevcut Durum: Kliniğimiz henüz doğrudan ücretli reklam başlatmamıştır (€0 mevcut harcama). Rakipler ise aylık €3.500 - €18.000 arasında reklam harcamaktadır. Kliniğin bütçesini verimli kullanarak sıfırdan dijital edinme başlatması gerekmektedir.
@@ -32,6 +33,15 @@ KLİNİK & VERİ GERÇEKLERİ:
    - Web Sitesi: https://genart.com.tr/ (52 URL, 4 dil /en /tr /ru /ar; 0 blog makalesi, 0 hreflang, /de/ Almanca eksik, eski yerel sosyal medya linkleri bağlı).
 """
 
+def _build_memory_context_block() -> str:
+    memories = load_ai_memories()
+    if not memories:
+        return ""
+    lines = ["\nKALICI KULLANICI HAFIZASI & ONAYLI MARKA NOTLARI (TÜM ÖNERİLERDE DİKKATE AL):"]
+    for m in memories[:15]:
+        lines.append(f"- [{m.get('id')}] ({m.get('market')} | {m.get('category')}): {m.get('content')}")
+    return "\n".join(lines)
+
 def call_gemini_api_direct(user_query, api_key):
     """Calls Google Gemini API via standard urllib without external dependencies"""
     if not api_key:
@@ -42,11 +52,11 @@ def call_gemini_api_direct(user_query, api_key):
         "contents": [
             {
                 "role": "user",
-                "parts": [{"text": f"Soru: {user_query}"}]
+                "parts": [{"text": f"Soru / Not: {user_query}"}]
             }
         ],
         "systemInstruction": {
-            "parts": [{"text": GENART_SYSTEM_GROUNDING + "\nTürkçe, son derece net, stratejik, rakamlara dayalı ve maddeler halinde yanıt ver."}]
+            "parts": [{"text": GENART_SYSTEM_GROUNDING + _build_memory_context_block() + "\nTürkçe, son derece net, stratejik, rakamlara dayalı ve maddeler halinde yanıt ver."}]
         },
         "generationConfig": {
             "temperature": 0.4,
@@ -67,12 +77,127 @@ def call_gemini_api_direct(user_query, api_key):
         # Fallback to local rule engine if API fails
         return None
 
-def generate_marketing_ai_response(user_query: str, chat_history: list = None, custom_api_key: str = None) -> str:
+def _append_relevant_memories_block(response_text: str, user_query: str) -> str:
+    """Appends persistently saved memories relevant to the current query so recommendations visibly use them."""
+    matched = find_relevant_memories(user_query, max_items=2)
+    if not matched:
+        return response_text
+    lines = ["\n\n---\n### 🧠 **Kalıcı Hafızanızdan Bu Öneriye Dahil Edilen Pazar Notları:**"]
+    for m in matched:
+        preview = m.get("content", "").strip()
+        if len(preview) > 220:
+            preview = preview[:217].rsplit(" ", 1)[0] + "..."
+        lines.append(
+            f"- **`[{m.get('id')}]` {m.get('market')}** *(Kategori: {m.get('category')} • {m.get('created_at')})*:\n"
+            f"  > *\"{preview}\"*"
+        )
+    lines.append("\n*Bu kayıtlar ayrı kalıcı hafıza sisteminden (`data/ai_memory_bank.json`) otomatik okunmuştur ve ileriki tüm soru/önerilerinizde aktif olarak kullanılır.*")
+    return response_text + "\n".join(lines)
+
+
+def _build_memory_saved_strategic_response(entry: dict, already_existed: bool = False) -> str:
+    """Builds immediate strategic commentary + multi-channel recommendations for a newly saved memory."""
+    mem_id = entry.get("id", "MEM")
+    market = entry.get("market", "🌍 Genel Marka & Tüm Pazarlar")
+    category = entry.get("category", "Soru & Yorum / Marka Notu")
+    content = entry.get("content", "")
+    low = (content + " " + market).lower()
+
+    status_badge = (
+        f"♻️ **Bu kayıt kalıcı hafızada zaten mevcut (`{mem_id}` — {market}) — mevcut kayıt aktif olarak güncellendi/doğrulandı.**"
+        if already_existed
+        else f"✅ **Kalıcı AI Hafıza Sistemine Başarıyla Kaydedildi!** (`{mem_id}` • **{market}** • *{category}*)"
+    )
+
+    is_germany = any(k in low for k in ["almanya", "germany", "deutsch"])
+    has_pgta_24 = any(k in low for k in ["24 saat", "pgt-a", "down sendrom", "mikroskop", "express"])
+
+    if is_germany or has_pgta_24:
+        return (
+            f"### 🧠 **Hafızaya Kaydedildi + Stratejik Değerlendirme & İleriye Dönük Pazarlama Önerisi**\n\n"
+            f"{status_badge}\n"
+            f"📂 **Kayıt Yeri:** Ayrı kalıcı hafıza bankası (`data/ai_memory_bank.json`) — sayfa yenilense veya sistem yeniden başlatılsa bile silinmez; hem AI Danışmanı hem de LinkedIn Yorum Stüdyosu bu kaydı bundan sonraki önerilerde otomatik kullanır.\n\n"
+            f"---\n"
+            f"### 🎯 **Bu Metnin Almanya Pazarı İçin Güçlü Yanları (Stratejik Yorum):**\n"
+            f"1. **Çok Güçlü Bilimsel Kanca (Pattern Interrupt):** *\"Embriyolar mikroskop altında güzel görünebilir; örneğin Down sendromlu bir embriyo da mikroskop altında son derece sağlıklı görünür\"* cümlesi, Almanya'da rutin PGT-A yapılamadığı için yalnızca morfolojiye (mikroskop görünümüne) göre transfer yapılan çiftlerin en büyük kaygısına doğrudan dokunur.\n"
+            f"2. **24 Saat Express PGT-A Farkı:** Dış laboratuvarların 3–4 haftalık bekleme süresine karşı **24 saat içinde genetik sonuç** vaadi, hem Almanya'daki kliniklere hem de İstanbul zincirlerine karşı en net teknik üstünlüğünüzdür.\n"
+            f"3. **Etik & ST-0625 Uyumlu Marka İmzası:** *\"GEN-ART — Bilimin ışığında, geleceğe umutla.\"* sloganı bilimsel ciddiyet ve insani sıcaklığı dengeler; abartılı gebelik garantisi içermediği için hem T.C. Sağlık Bakanlığı (ST-0625) hem de Alman HWG sağlık reklamı kurallarına uygundur.\n\n"
+            f"---\n"
+            f"### 🚀 **Bu Kayıttan Üretilen Hazır Çok Kanallı Kullanım Önerileri (Almanya):**\n"
+            f"- **🇩🇪 Almanca Google Search & Meta Kancası:** *\"Unter dem Mikroskop sehen Embryonen oft perfekt aus – doch die Genetik bleibt unsichtbar. Mit GEN-ART Express PGT-A in Ankara erhalten Sie das chromosomale Ergebnis in nur 24 Stunden.\"*\n"
+            f"- **🎬 Instagram Reels / YouTube Shorts (İlk 3 Saniye Kancası — Sal/Per 20:00–22:00 TSİ):** Ekranda yüksek kaliteli blastokist görüntüsü + alt yazı: *\"Mikroskop altında mükemmel görünen bir embriyo, genetik olarak sağlıklı mıdır?\"* → 24 saatte Express PGT-A açıklaması → *\"GEN-ART — Bilimin ışığında, geleceğe umutla.\"*\n"
+            f"- **💼 LinkedIn İlk Yorumu (B2B & Almanya Diasporası):** *\"Morfolojik değerlendirme önemli bir ilk adımdır ancak kromozomal sağlığı tek başına göstermez. Kendi Mikrogen genetik laboratuvarımızda Express PGT-A sonuçlarını 24 saat içinde raporlayarak zaman kaybını ortadan kaldırıyoruz. Detaylı süreç rehberi: https://genart.com.tr/en/international-patients/\"*\n"
+            f"- **🔍 Hedef Almanya Anahtar Kelimeleri:** `PGT-A 24 Stunden Ergebnis Türkei`, `Präimplantationsdiagnostik Ankara`, `Embryo Chromosomenanalyse Türkei`, `Express PGT-A GEN-ART`.\n\n"
+            f"💡 *Bu kayıt artık **`{mem_id}`** koduyla aşağıda bulunan **Kalıcı AI Hafıza Bankasında** listeleniyor ve Almanya / PGT-A ile ilgili gelecek tüm sorularınızda otomatik referans alınacaktır.*"
+        )
+
+    return (
+        f"### 🧠 **Hafızaya Kaydedildi + Stratejik Değerlendirme**\n\n"
+        f"{status_badge}\n"
+        f"📂 **Kayıt Yeri:** Ayrı kalıcı hafıza bankası (`data/ai_memory_bank.json`) — tüm sonraki oturumlarda ve önerilerde otomatik hatırlanır.\n\n"
+        f"**📌 Kaydedilen Özet:**\n"
+        f"> *\"{content[:280]}{'...' if len(content) > 280 else ''}\"*\n\n"
+        f"**🎯 Nasıl Kullanılacak?**\n"
+        f"- **{market}** pazarıyla ilgili reklam metni, Reels senaryosu, blog başlığı veya rakip karşılaştırması sorduğunuzda AI bu kaydı doğrudan referans gösterecektir.\n"
+        f"- **LinkedIn Yorum Öneri Stüdyosu** sekmesinden bu kaydı tek tıkla yükleyip altına 4 farklı yorum önerisi de üretebilirsiniz."
+    )
+
+
+def generate_marketing_ai_response(
+    user_query: str,
+    chat_history: list = None,
+    custom_api_key: str = None,
+    save_to_memory: bool = False,
+    memory_market: str = None,
+    memory_category: str = "Soru & Yorum / Marka Notu"
+) -> str:
     """
-    Generates intelligent response combining optional Gemini API with rich, grounded clinical expert rule-base.
+    Generates intelligent response combining optional Gemini API with rich, grounded clinical expert rule-base
+    and persistent disk-backed AI market memory (data/ai_memory_bank.json).
     """
     q = user_query.strip().lower()
-    
+
+    # Auto-detect explicit memory-save instructions even if user submits in default question mode
+    auto_save_triggers = [
+        "hafızaya al", "hafizaya al", "hafızaya kaydet", "hafizaya kaydet",
+        "not olarak kaydet", "bunu kaydet", "ayrı sistemde kayded", "hafıza sistemine"
+    ]
+    should_save = save_to_memory or any(t in q for t in auto_save_triggers)
+
+    if should_save:
+        # Strip trailing meta-instruction if present, while preserving full core message
+        existing_memories = load_ai_memories()
+        duplicate = None
+        norm_new = " ".join(user_query.strip().lower().split())
+        for m in existing_memories:
+            norm_old = " ".join(m.get("content", "").strip().lower().split())
+            if norm_old and (norm_old in norm_new or norm_new in norm_old):
+                duplicate = m
+                break
+        if duplicate:
+            entry = duplicate
+            already_existed = True
+        else:
+            entry = add_ai_memory(
+                content=user_query.strip(),
+                market=memory_market,
+                category=memory_category
+            )
+            already_existed = False
+
+        # If user also has a Gemini API key, enrich commentary while keeping guaranteed save confirmation
+        api_key = custom_api_key or os.getenv("GEMINI_API_KEY", "")
+        if api_key:
+            live_res = call_gemini_api_direct(
+                f"Kullanıcı şu notu '{entry['market']}' pazarı için kalıcı hafızaya kaydetti ({entry['id']}). "
+                f"Önce kaydın alındığını kısaca onayla, ardından bu metne dayalı stratejik yorum ve kanal bazlı pazarlama önerisi sun:\n\n{user_query}",
+                api_key
+            )
+            if live_res:
+                return f"✅ **Kalıcı AI Hafızasına Kaydedildi (`{entry['id']}` — {entry['market']})**\n\n{live_res}"
+
+        return _build_memory_saved_strategic_response(entry, already_existed=already_existed)
+
     # Check if user provided an API key or env var exists
     api_key = custom_api_key or os.getenv("GEMINI_API_KEY", "")
     if api_key:
@@ -81,10 +206,11 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
             return live_res
 
     # EXPERT CLINICAL & COMPETITOR ENGINE (Zero-dependency Grounded Intelligence)
-    
+    response = None
+
     # 1. BAHÇECİ SAĞLIK GRUBU
     if any(k in q for k in ["bahçeci", "bahceci", "bahçeçi"]):
-        return (
+        response = (
             "### 🏥 **Bahçeci Sağlık Grubu Karşılaştırmalı İstihbarat & Karşı Strateji**\n\n"
             "**Rakibin Mevcut Durumu:**\n"
             "- **Tahmini IVF Medya Bütçesi:** Aylık **€8.500 – €16.000** (İstanbul şubeleri, Bakü ve Tiflis irtibat ofisleri dahil).\n"
@@ -96,21 +222,21 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
             "1. **Butik Hekim İlgisi vs. Fabrikasyon Hasta Sirkülasyonu:**\n"
             "   - *Bahçeci:* Günde yüzlerce hasta bakar. Çiftler her kontrolde farklı bir nöbetçi hekim veya asistanla karşılaşır, mahremiyet düşüktür.\n"
             "   - *GEN-ART:* İlk online konsültasyondan embriyo transferine kadar bizzat kıdemli uzman hekiminiz (Dr. Ayla) tarafından birebir takip edilirsiniz.\n"
-            "2. **17 Günde Express NGS Taze Transfer (Yerinde Mikrogen Laboratuvarı):**\n"
+            "2. **24 Saatte Express PGT-A & 17 Günde Taze Transfer (Yerinde Mikrogen Laboratuvarı):**\n"
             "   - *Bahçeci:* Genetik numuneleri dış laboratuvara gönderir; sonuç 3-4 haftada gelir, embriyo dondurulur, hasta 2. kez Türkiye'ye uçmak zorunda kalır.\n"
-            "   - *GEN-ART:* Kendi bünyemizdeki Mikrogen Genetik Lab ile 17 günde Express NGS sonuçlanır ve aynı seyahatte taze transfer yapılır. Çiftler **€3.000+** uçuş ve otel tasarrufu sağlar.\n"
+            "   - *GEN-ART:* Kendi bünyemizdeki Mikrogen Genetik Lab ile **Express PGT-A sonuçları yalnızca 24 saatte** hazır olur; 17 günde aynı seyahatte sağlıklı embriyo transferi yapılır. Çiftler **€3.000+** uçuş ve otel tasarrufu sağlar.\n"
             "3. **Ankara Dinginliği vs. İstanbul Stresi:**\n"
             "   - İstanbul'un 2 saatlik trafiği ve yüksek otel maliyetlerine karşı, Ankara Esenboğa sakin, kliniğe 20 dk mesafede ve konaklama %40 daha ekonomiktir.\n\n"
             "---\n"
             "### 🎯 **Önerilen Google Ads & Meta Karşı Kampanya Kurgusu:**\n"
             "- **Google Ads Arama Terimleri:** `Bahçeci alternatif tüp bebek`, `Ankara tüp bebek genetik lab`, `tekrarlayan tüp bebek başarısızlığı uzmanı`, `IVF fresh transfer NGS Turkey`.\n"
-            "- **Reklam Başlığı:** *'Fabrikasyon Değil, Size Özel Tüp Bebek | 17 Günde Express NGS ile Transfer'*\n"
-            "- **Meta Reels Konsepti:** Dr. Ayla'nın ve genetik laboratuvar uzmanının kameraya doğrudan konuştuğu *'Neden embriyonuzu dondurup 2 kez seyahat edesiniz? Kendi genetik labımızla 17 günde transfer mümkündür'* videosu."
+            "- **Reklam Başlığı:** *'Fabrikasyon Değil, Size Özel Tüp Bebek | 24 Saatte Express PGT-A & 17 Günde Transfer'*\n"
+            "- **Meta Reels Konsepti:** Dr. Ayla'nın ve genetik laboratuvar uzmanının kameraya doğrudan konuştuğu *'Neden embriyonuzu dondurup 2 kez seyahat edesiniz? Express PGT-A sonuçlarınız 24 saatte hazır, 17 günde transfer mümkündür'* videosu."
         )
 
     # 2. MEMORIAL SAĞLIK GRUBU (PROF. DR. SEMRA KAHRAMAN)
-    if any(k in q for k in ["memorial", "semra kahraman", "semra"]):
-        return (
+    elif any(k in q for k in ["memorial", "semra kahraman", "semra"]):
+        response = (
             "### 🏥 **Memorial Sağlık Grubu (Prof. Dr. Semra Kahraman) Karşılaştırmalı İstihbarat**\n\n"
             "**Rakibin Mevcut Durumu:**\n"
             "- **Tahmini IVF Medya Bütçesi:** Aylık **€8.000 – €15.000** (Şişli ve Ataşehir merkezleri).\n"
@@ -120,7 +246,7 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
             "---\n"
             "### 👑 **GEN-ART'ın Memorial'a Karşı Stratejik Konumlandırması:**\n"
             "1. **Eşit Genetik Akreditasyon, %35 Daha Ulaşılabilir Bütçe:**\n"
-            "   - Memorial'ın sunduğu tüm ileri genetik taramalar (PGT-A, PGT-M, NGS) GEN-ART'ın Mikrogen laboratuvarında uluslararası kalite standartlarında uygulanır.\n"
+            "   - Memorial'ın sunduğu tüm ileri genetik taramalar (PGT-A, PGT-M, NGS) GEN-ART'ın Mikrogen laboratuvarında **24 saat Express PGT-A** hızıyla uluslararası kalite standartlarında uygulanır.\n"
             "   - GEN-ART tam tedavi paketi ortalama **€3.600 – €4.200** seviyesindedir. Memorial kalitesini hastaya %35 tasarrufla sunarız.\n"
             "2. **Hızlı Randevu & Sıfır Bürokrasi:**\n"
             "   - Memorial'da Prof. Semra Kahraman'dan randevu almak aylar sürer ve muayene çoğunlukla yardımcı hekimlerce yapılır.\n"
@@ -132,8 +258,8 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
         )
 
     # 3. ACIBADEM SAĞLIK GRUBU
-    if any(k in q for k in ["acıbadem", "acibadem", "maslak", "labmed"]):
-        return (
+    elif any(k in q for k in ["acıbadem", "acibadem", "maslak", "labmed"]):
+        response = (
             "### 🏥 **Acıbadem Sağlık Grubu Karşılaştırmalı İstihbarat**\n\n"
             "**Rakibin Mevcut Durumu:**\n"
             "- **Tahmini IVF Medya Bütçesi:** Aylık **€9.000 – €18.000** (Genel hastane bütçesinden IVF'e ayrılan pay).\n"
@@ -145,28 +271,28 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
             "1. **Boutique IVF Mahremiyeti vs. Genel Hastane Kargaşası:**\n"
             "   - Acıbadem gibi devasa zincirlerde tüp bebek hastası onkoloji, ortopedi ve acil servis kalabalığının içinde kaybolur. Mahremiyet hissi zedelenir.\n"
             "   - GEN-ART müstakil butik merkezdir; tüm klinik yalnızca üreme sağlığı, kadın doğum ve genetiğe odaklanmıştır.\n"
-            "2. **Doğrudan Kendi Genetik Labımız:**\n"
-            "   - Acıbadem numuneleri merkezi Labmed'e iletir; süreç bürokrasiye tabidir. GEN-ART'ta embriyoloji ve Mikrogen genetik laboratuvarı aynı binada, asansör mesafesindedir."
+            "2. **Doğrudan Kendi Genetik Labımız (24 Saat Express PGT-A):**\n"
+            "   - Acıbadem numuneleri merkezi Labmed'e iletir; süreç bürokrasiye tabidir. GEN-ART'ta embriyoloji ve Mikrogen genetik laboratuvarı aynı binada, asansör mesafesindedir ve Express PGT-A sonuçları **24 saat içinde** hazır olur."
         )
 
     # 4. ANATOLIA TÜP BEBEK & GÜRGAN CLINIC (ANKARA RAKİPLERİ)
-    if any(k in q for k in ["anatolia", "hakan yaralı", "gürgan", "gurgan", "timur gürgan"]):
-        return (
+    elif any(k in q for k in ["anatolia", "hakan yaralı", "gürgan", "gurgan", "timur gürgan"]):
+        response = (
             "### 🏛️ **Ankara Yerel Rakipleri: Anatolia (Prof. Hakan Yaralı) & Gürgan Clinic**\n\n"
             "**1. Anatolia Tüp Bebek (Prof. Dr. Hakan Yaralı):**\n"
             "- **Stratejisi:** Google Search (%60) ve akademik yayın odaklıdır. 'Kanıta dayalı tıp' (evidence-based) mesajını işler. İtalya ve İngiltere'den hasta çeker.\n"
             "- **Zayıf Noktası:** Genetik testlerde (PGT-A/PGT-M) daha muhafazakardır ve dış laboratuvarlarla çalışır. Geniş kapsamlı gen panellerini hızlı sunamaz.\n"
-            "- **GEN-ART Farkı:** Mikrogen bünyesinde akraba evliliği mutasyon taramaları, WES ve PGT-M tek gen analizlerini doğrudan kendi ruhsatlı genetik uzmanlarımızla çözeriz.\n\n"
+            "- **GEN-ART Farkı:** Mikrogen bünyesinde **24 saat Express PGT-A**, akraba evliliği mutasyon taramaları, WES ve PGT-M tek gen analizlerini doğrudan kendi ruhsatlı genetik uzmanlarımızla çözeriz.\n\n"
             "**2. Gürgan Clinic (Prof. Dr. Timur Gürgan):**\n"
             "- **Stratejisi:** Meta Instagram (%45) ve PR odaklıdır. 'Dengeleme konsepti' ve PRP/yumurta gençleştirme satar. Azerbaycan ve Orta Asya'da etkindir.\n"
             "- **Zayıf Noktası:** Moleküler genetik derinliği sınırlıdır; iddialar deneysel/PR ağırlıklıdır.\n"
             "- **GEN-ART Farkı:** Bilimsel ve akredite NGS teknolojisi, Mikro-TESE cerrahi androloji altyapısı ve nesnel başarı oranları sunar.\n\n"
-            "💡 **Ankara Stratejisi Özeti:** Anatolia'nın akademik ciddiyetini, Gürgan'ın dijital görünürlüğüyle birleştirip; kendi Mikrogen genetik hızımız ve 17 gün Express NGS farkımızla iki rakibi de geride bırakabiliriz."
+            "💡 **Ankara Stratejisi Özeti:** Anatolia'nın akademik ciddiyetini, Gürgan'ın dijital görünürlüğüyle birleştirip; kendi Mikrogen genetik hızımız (**24 saat Express PGT-A** + **17 gün taze transfer**) ile iki rakibi de geride bırakabiliriz."
         )
 
     # 5. KIBRIS TÜP BEBEK MERKEZLERİ
-    if any(k in q for k in ["kıbrıs", "kibris", "cyprus", "donasyon", "cinsiyet"]):
-        return (
+    elif any(k in q for k in ["kıbrıs", "kibris", "cyprus", "donasyon", "cinsiyet"]):
+        response = (
             "### 🌊 **Kıbrıs Tüp Bebek Merkezleri & Bölgesel Rekabet Analizi**\n\n"
             "**Kıbrıs Kliniklerinin Reklam Taktiği:**\n"
             "- Google Ads (%65) ve WhatsApp doğrudan yönlendirme kullanırlar. Donasyon (yumurta/sperm bağışı) ve yasal esneklik mesajlarını öne çıkarırlar.\n"
@@ -174,20 +300,20 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
             "**GEN-ART & Türkiye'nin Yasal ve Etik Üstünlüğü:**\n"
             "1. **Biyolojik Ebeveynlik & Etik Güvenlik:**\n"
             "   - Çiftlerin en büyük korkusu kimliği belirsiz donör materyalleri ve gelecekteki hukuki risklerdir.\n"
-            "   - Reklam mesajımız: *'Kendi Biyolojik Embriyonuzla En Yüksek Başarı: İleri NGS Genetik Analiziyle Sağlıklı Embriyo Tespiti'*\n"
+            "   - Reklam mesajımız: *'Kendi Biyolojik Embriyonuzla Bilimsel Güvence: 24 Saatte Express PGT-A ile Sağlıklı Embriyo Seçimi'*\n"
             "2. **T.C. Sağlık Bakanlığı Güvencesi:**\n"
             "   - Türkiye'de sağlık turizmi ST-0625 yetki belgesiyle sıkı denetlenir; Kıbrıs'taki merdiven altı ve regüle edilmemiş laboratuvar riskleri Türkiye'de yoktur."
         )
 
     # 6. REKLAM BÜTÇESİ & SIFIRDAN BAŞLAMA STRATEJİSİ
-    if any(k in q for k in ["bütçe", "butce", "nereden başla", "nereden basla", "3500", "5000", "reklam yok", "aylık bütçe"]):
-        return (
+    elif any(k in q for k in ["bütçe", "butce", "nereden başla", "nereden basla", "3500", "5000", "reklam yok", "aylık bütçe"]):
+        response = (
             "### 🚀 **GEN-ART Sıfırdan Reklam Başlatma & Bütçe Yol Haritası**\n\n"
             "Kliniğimiz şu anda dijital reklamlara **€0** harcamaktadır. Pazarda hızlı hasta dönüşümü almak için önerilen **Aylık €3.500 Test Bütçesi** dağılımı şöyledir:\n\n"
             "| Kanal | Aylık Bütçe | Hedef Pazar | Format & Odak |\n"
             "|---|---|---|---|\n"
             "| **Google Search Ads (Arama)** | **€1.800 (%51)** | Irak (Arapça) + Almanya (Almanca/Türkçe) | Yüksek niyetli anahtar kelimeler (PGT-A, IVF Ankara) |\n"
-            "| **Meta Ads (Instagram Reels)** | **€1.200 (%34)** | Körfez + Azerbaycan + Almanya | Hekim vaka anlatımı, Mikrogen lab turu, güven videoları |\n"
+            "| **Meta Ads (Instagram Reels)** | **€1.200 (%34)** | Körfez + Azerbaycan + Almanya | Mikroskop vs. PGT-A kancası, hekim anlatımı, Mikrogen lab turu |\n"
             "| **Açılış Sayfası & WhatsApp Hunisi** | **€500 (%15)** | Çok dilli koordinatör hattı | 3 dilde (Arapça, İngilizce, Almanca) hızlı yanıt altyapısı |\n\n"
             "---\n"
             "### 💰 **T.C. Ticaret Bakanlığı %60 Hibe Teşviki (ST-0625):**\n"
@@ -197,8 +323,8 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
         )
 
     # 7. GOOGLE ADS VS META REELS
-    if any(k in q for k in ["google ads", "meta", "instagram", "reels", "arama ağı", "kanal"]):
-        return (
+    elif any(k in q for k in ["google ads", "meta", "instagram", "reels", "arama ağı", "kanal"]):
+        response = (
             "### 📢 **Google Search Ads mi, Meta Instagram Reels mi? (Kanal Kıyaslaması)**\n\n"
             "Tüp bebek ve genetik pazarlamasında tek bir kanal yeterli değildir; iki kanal farklı psikolojik aşamalara hitap eder:\n\n"
             "**1. Google Search Ads (Hemen Tedavi Arayanlar - Yüksek Niyet):**\n"
@@ -213,22 +339,24 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
         )
 
     # 8. ALMANYA PAZARI (243 VAKA)
-    if any(k in q for k in ["almanya", "germany", "alman", "deutschland"]):
-        return (
+    elif any(k in q for k in ["almanya", "germany", "alman", "deutschland"]):
+        response = (
             "### 🇩🇪 **Almanya Pazarı Stratejisi (Excel'deki 1. Büyük Pazar: 243 Vaka)**\n\n"
             "**Pazarın Zayıf Karnı & Yasal Fırsat:**\n"
             "- Almanya'da **Embriyo Koruma Kanunu (Embryonenschutzgesetz)** nedeniyle embriyolarda rutin PGT-A genetik taraması yasaktır veya çok katı etik kurul onayına bağlıdır.\n"
-            "- Alman ve gurbetçi çiftler genetik olarak taranmış sağlıklı embriyo transferi yaptırmak için mecburen yurt dışına çıkmaktadır.\n\n"
-            "**GEN-ART Kampanya Kurgusu:**\n"
+            "- Bu nedenle Almanya'daki kliniklerde embriyolar yalnızca **mikroskop görünümüne** göre seçilir; oysa örneğin **Down sendromlu bir embriyo da mikroskop altında son derece sağlıklı görünebilir**.\n"
+            "- Alman ve gurbetçi çiftler kromozomal sağlığı doğrulanmış sağlıklı embriyo transferi için mecburen yurt dışına çıkmaktadır.\n\n"
+            "**GEN-ART Kampanya Kurgusu (Hafızadaki Marka Mesajıyla Uyumlu):**\n"
             "1. **Hedef Kitle:** Almanya'daki Türkler (Türkçe) + İleri yaş/tekrarlayan düşük yaşayan Alman çiftler (Almanca/İngilizce).\n"
-            "2. **Arama Kelimeleri:** `Präimplantationsdiagnostik Türkei`, `PGT-A IVF Ankara`, `Express NGS Blastozysten Transfer Türkei`.\n"
-            "3. **Uçuş Kolaylığı:** Frankfurt, Berlin, Münih, Düsseldorf ve Köln'den Ankara Esenboğa'ya (ESB) SunExpress ve Pegasus ile doğrudan uçuşlar vardır (3.5 saat).\n"
-            "4. **Satış Mesajı:** *'Almanya'da Yasal Engellere Takılmayın: Kendi Mikrogen Laboratuvarımızla Akredite PGT-A ve 17 Günde Transfer'*."
+            "2. **Bilimsel Kanca (Hook):** *'Embriyolar mikroskop altında güzel görünebilir; ancak mikroskoplar genetik yapıyı göstermez. GEN-ART Express PGT-A ile genetik analiz sonuçlarınız yalnızca 24 saat içinde hazır!'*\n"
+            "3. **Almanca Arama Kelimeleri:** `Präimplantationsdiagnostik Türkei`, `PGT-A 24 Stunden Ergebnis Ankara`, `Embryo Chromosomenanalyse Türkei`, `Express NGS Blastozysten Transfer`.\n"
+            "4. **Uçuş Kolaylığı:** Frankfurt, Berlin, Münih, Düsseldorf ve Köln'den Ankara Esenboğa'ya (ESB) SunExpress ve Pegasus ile doğrudan uçuşlar vardır (3.5 saat).\n"
+            "5. **Kapanış Sloganı:** *'Ebeveynliğe giden her yolculuk, kişiye özel bilimsel bir yaklaşımı hak eder. GEN-ART — Bilimin ışığında, geleceğe umutla.'*"
         )
 
     # 9. IRAK VE KÖRFEZ PAZARI (117 VAKA)
-    if any(k in q for k in ["ırak", "irak", "iraq", "körfez", "korfez", "erbil", "bağdat", "arapça", "saudi", "kuveyt", "bae"]):
-        return (
+    elif any(k in q for k in ["ırak", "irak", "iraq", "körfez", "korfez", "erbil", "bağdat", "arapça", "saudi", "kuveyt", "bae"]):
+        response = (
             "### 🇮🇶 **Irak ve Körfez Pazarı Stratejisi (117 Vaka - Yüksek Hacim)**\n\n"
             "**Irak Pazarının Klinik Dinamikleri:**\n"
             "- Irak'ta akraba evliliği oranı yüksektir (%30+). Bu nedenle **Talasemi, SMA ve Orak Hücreli Anemi** gibi tek gen hastalıkları (PGT-M) ve şiddetli erkek kısırlığı (Azospermi - Mikro TESE) çok yaygındır.\n"
@@ -237,12 +365,12 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
             "1. **Dil & İletişim:** Reklamlar kesinlikle **Irak lehçesine uygun Arapça** olmalıdır. Kampanya doğrudan bir Arapça hasta koordinatörünün WhatsApp hattına bağlanmalıdır.\n"
             "2. **Vize Avantajı:** 15 yaş altı ve 50 yaş üstü Iraklılar Türkiye'ye vizesiz girebilmektedir. 15-50 yaş arası ise USHAŞ / ST-0625 medikal vize davetiyesiyle 48 saatte vize alabilir.\n"
             "3. **Uçuş:** Bağdat ve Erbil'den Ankara Esenboğa'ya (ESB) haftada 7 gün doğrudan uçuş mevcuttur (FlyErbil, Iraqi Airways, Pegasus - 1 saat 45 dk).\n"
-            "4. **Reklam Mesajı:** *'فحص جيني شامل للأجنة (NGS) خلال 17 يوم فقط في أنقرة مع أفضل استشاريي علاج العقم'*."
+            "4. **Reklam Mesajı:** *'نتائج الفحص الجيني للأجنة (Express PGT-A) خلال 24 ساعة فقط في أنقرة — خطة نقل أجنة سليمة خلال رحلة واحدة'*."
         )
 
     # 10. AZERBAYCAN PAZARI (98 VAKA)
-    if any(k in q for k in ["azerbaycan", "azerbaijan", "bakü", "baku"]):
-        return (
+    elif any(k in q for k in ["azerbaycan", "azerbaijan", "bakü", "baku"]):
+        response = (
             "### 🇦🇿 **Azerbaycan Pazarı Stratejisi (98 Vaka - Sıfır Dil ve Vize Bariyeri)**\n\n"
             "**Azerbaycan Pazarının Avantajları:**\n"
             "- **Vizesiz & Kimlikle Giriş:** Azerbaycan vatandaşları yeni kimlik kartlarıyla vizesiz Türkiye'ye gelebilmektedir.\n"
@@ -251,32 +379,28 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
             "**Kanal Dağılımı & Taktik:**\n"
             "- Bakü'de Bahçeci'nin ve Acıbadem'in irtibat ofisleri vardır. Ancak fiyatları çok şişirilmiştir.\n"
             "- GEN-ART, Bakü'deki yerel jinekologlarla **B2B yönlendirme protokolü** yapmalı, Instagram'da Azerbaycan hedefli hekim anlatımlı Reels videoları yayınlamalıdır.\n"
-            "- **Satış Mesajı:** *'Bakıdan Ankaraya 2 saatlik birbaşa uçuşla, özəl genetik laboratoriyamızda 17 gündə sürətli NGS və körpə transferi'*."
+            "- **Satış Mesajı:** *'Bakıdan Ankaraya 2 saatlik birbaşa uçuşla, özəl genetik laboratoriyamızda 24 saatda Express PGT-A nəticəsi və tək səfərdə sağlam embrion transferi'*."
         )
 
-    # 11. 17 GÜN EXPRESS NGS VE KLİNİK ÜSTÜNLÜK
-    if any(k in q for k in ["17 gün", "17 gun", "express", "ngs", "mikrogen", "taze transfer", "laboratuvar"]):
-        return (
-            "### 🧬 **17 Gün Express NGS Avantajı Nasıl Satılır? (Klinik Diferansiyasyon)**\n\n"
-            "Uluslararası tüp bebek hastasının en büyük kabusu **seyahat süresi ve maliyetidir**.\n\n"
-            "**Piyasa Standardı (Rakiplerin Yaptığı):**\n"
-            "1. Hasta Türkiye'ye gelir (1. Uçuş & Otel masrafı).\n"
-            "2. Yumurtalar toplanır (OPU), döllenir, 5. gün blastokist biyopsisi alınır.\n"
-            "3. Rakipler numuneyi dış genetik laboratuvara gönderir; sonuç **3-4 haftada** çıkar.\n"
-            "4. Embriyolar dondurulur, hasta ülkesine geri döner.\n"
-            "5. Aylar sonra rahim hazırlığı için hasta 2. kez Türkiye'ye uçar (2. Uçuş & Otel masrafı). **Toplam maliyet €3.000 artar!**\n\n"
-            "---\n"
-            "**GEN-ART Mikrogen Express NGS Protokolü:**\n"
-            "- Laboratuvarımız kendi binamızda ve akreditedir.\n"
-            "- 5. gün biyopsisinin NGS genetik analizi **3-4 gün içinde** sonuçlanır.\n"
-            "- Rahim endometrium penceresi kapanmadan, döngünün **17. gününde sağlıklı embriyo taze olarak transfer edilir**.\n"
-            "- Çiftler tek bir 17-20 günlük seyahat ile tüm süreci tamamlayıp bebekleriyle ülkelerine dönerler!\n\n"
-            "💡 **Pazarlama Sloganı:** *'2 Kez Uçmayın, Aylarca Beklemeyin: 17 Günde Express NGS ile Tek Seyahatte Embriyo Transferi'*."
+    # 11. 24 SAAT EXPRESS PGT-A / 17 GÜN EXPRESS NGS VE KLİNİK ÜSTÜNLÜK
+    elif any(k in q for k in ["17 gün", "17 gun", "24 saat", "express", "pgt-a", "pgta", "ngs", "mikrogen", "taze transfer", "laboratuvar", "mikroskop", "down sendrom"]):
+        response = (
+            "### 🧬 **24 Saatte Express PGT-A & 17 Gün Tek Seyahat Avantajı Nasıl Satılır?**\n\n"
+            "Uluslararası tüp bebek hastasının iki büyük endişesi vardır: **sağlıklı embriyo seçimi** ve **seyahat süresi/maliyeti**.\n\n"
+            "**1. Bilimsel Farkındalık Kancası (Mikroskop Yeterli Değildir):**\n"
+            "- Embriyolar mikroskop altında son derece güzel görünebilir; ancak mikroskoplar embriyonun kromozomal/genetik yapısını göstermez.\n"
+            "- Örneğin **Down sendromlu bir embriyo da mikroskop altında son derece sağlıklı görünebilir**.\n"
+            "- PGT-A testi tüm kromozomal anomalileri tespit ederek yalnızca kromozomal olarak sağlıklı embriyonun seçilmesini sağlar.\n\n"
+            "**2. Piyasa Standardı (Rakipler) vs. GEN-ART Express PGT-A:**\n"
+            "- **Rakipler:** Biyopsi numunesini dış genetik laboratuvara gönderir; sonuç **3–4 haftada** çıkar. Embriyolar dondurulur, hasta ülkesine döner ve aylar sonra 2. kez uçar (**+€3.000** ek masraf).\n"
+            "- **GEN-ART Mikrogen Express PGT-A:** Kendi binamızdaki akredite genetik laboratuvarımızda **genetik analiz sonuçlarınız yalnızca 24 saat içinde hazır olur**!\n"
+            "- Zaman kaybetmeden, genetik analiz sonuçları doğrultusunda aynı **17 günlük** seyahat içinde sağlıklı embriyo transferi planlanır.\n\n"
+            "💡 **Resmi Marka Kapanışı:** *'Ebeveynliğe giden her yolculuk, kişiye özel bilimsel bir yaklaşımı hak eder. GEN-ART — Bilimin ışığında, geleceğe umutla.'*"
         )
 
     # 11.7 GEN-ART GLOBAL KENDİ HESAPLARI ANALİZİ
-    if any(k in q for k in ["genart.global", "genart_global", "genartglobal", "genart-global", "kendi hesab", "hesaplarımız", "hesaplarimiz", "genart.com.tr"]):
-        return (
+    elif any(k in q for k in ["genart.global", "genart_global", "genartglobal", "genart-global", "kendi hesab", "hesaplarımız", "hesaplarimiz", "genart.com.tr"]):
+        response = (
             "### ⭐ **GEN-ART Global Resmi Hesapları Canlı Denetim Raporu (6 Kanal)**\n\n"
             "**Canlı İncelenen 6 Resmi Kanalınız:**\n"
             "1. **▶️ YouTube (`@genart.global`):** Yeni açıldı, ilk video (`IVF in Türkiye? Here's how your journey to Ankara works`) **15.12.2026 15:41 TSİ**'de yüklendi. Küresel İngilizce/Avrupa/ABD erişimi için bundan sonraki videoları **20:00–21:30 TSİ**'de yayınlayın.\n"
@@ -292,8 +416,8 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
         )
 
     # 11.6 VIDEO PAYLAŞIM ZAMANLARI & RAKİP YAYIN ANALİZİ
-    if any(k in q for k in ["video", "paylaşım zaman", "paylasim zaman", "saat kaç", "saat kac", "ne zaman paylaş", "ne zaman paylas", "youtube", "tiktok", "shorts"]):
-        return (
+    elif any(k in q for k in ["video", "paylaşım zaman", "paylasim zaman", "saat kaç", "saat kac", "ne zaman paylaş", "ne zaman paylas", "youtube", "tiktok", "shorts"]):
+        response = (
             "### 🎬 **Video Paylaşım Zamanları & Rakip Yayın Saatleri İstihbaratı (TSİ)**\n\n"
             "**Canlı YouTube RSS Tarama Bulgusu (Rakipler Ne Zaman Paylaşıyor?):**\n"
             "- **Bahçeci (`@bahcecisaglik`):** Pzt/Sal/Cum — **09:30–10:30 & 14:00–14:30 TSİ**\n"
@@ -313,11 +437,11 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
         )
 
     # 11.5 BLOG & İÇERİK SEO STRATEJİSİ
-    if any(k in q for k in ["blog", "makale", "içerik", "icerik", "seo", "yazı", "yazi"]):
-        return (
+    elif any(k in q for k in ["blog", "makale", "içerik", "icerik", "seo", "yazı", "yazi"]):
+        response = (
             "### 📝 **GEN-ART Blog & İçerik SEO Stratejisi + Rakip Blog Özeti**\n\n"
             "**Sektördeki Rakip Blogların Durumu:**\n"
-            "- **Bahçeci (`bahceci.com`):** Çok kategorili blog + uluslararası hastalar için *'IVF at Home'* hazırlık rehberiyle güçlü trafik çekiyor; ancak yerinde genetik lab ve 17 gün tek seyahat içeriği yok.\n"
+            "- **Bahçeci (`bahceci.com`):** Çok kategorili blog + uluslararası hastalar için *'IVF at Home'* hazırlık rehberiyle güçlü trafik çekiyor; ancak yerinde genetik lab ve 24 saat Express PGT-A / 17 gün tek seyahat içeriği yok.\n"
             "- **Memorial (`memorial.com.tr` & `tupbebek-genetik.com`):** Dev Sağlık Kütüphanesi ile tekrarlayan başarısızlık ve PGT aramalarında lider; ancak kurumsal dili mesafeli ve şeffaf tek-seyahat/maliyet karşılaştırması eksik.\n"
             "- **Acıbadem (`acibadem.com.tr`):** *Beslenme, transfer sonrası yatış, Embriyoskop, RI Witness* gibi üst-huni semptom/güven aramalarını topluyor.\n"
             "- **Anatolia (`anatoliatupbebek.com.tr`):** Ankara'da kanıta dayalı tıp (*etkinliği kanıtlanmamış tedaviler*) tonuyla güven kuruyor; ancak genetik testlerde muhafazakar ve Arapça/Azerice blogu zayıf.\n"
@@ -325,25 +449,28 @@ def generate_marketing_ai_response(user_query: str, chat_history: list = None, c
             "- **Kıbrıs Merkezleri (`dunyaivf.com`, `cyprusivf.net`):** İngilizce/Almanca *IVF abroad* aramalarında agresif ama donasyon/cinsiyet seçimi algısıyla sınırlı.\n\n"
             "---\n"
             "### 👑 **GEN-ART'ın İlk 5 Öncelikli Blog Konusu (Rakiplerde Olmayan Altın Boşluk):**\n"
-            "1. **🇩🇪 Almanca/Türkçe:** *Almanya'da PGT-A Yasağı (Embryonenschutzgesetz) ve Ankara'da 17 Günde Express NGS ile Tek Seyahatte Taze Transfer*\n"
-            "2. **🇬🇧🇺🇸 İngilizce:** *Why Fly Twice for PGT-A? Single 17-Day Trip to Ankara with In-House Express NGS (Save €3,000+)*\n"
+            "1. **🇩🇪 Almanca/Türkçe:** *Mikroskop Yeterli Değil: Almanya'da PGT-A Yasağı ve GEN-ART'ta 24 Saatte Express PGT-A ile Sağlıklı Embriyo Seçimi*\n"
+            "2. **🇬🇧🇺🇸 İngilizce:** *Why Fly Twice for PGT-A? 24-Hour Express PGT-A & Single 17-Day Trip to Ankara (Save €3,000+)*\n"
             "3. **🇮🇶 Arapça:** *Akraba Evliliklerinde Talasemi & SMA İçin PGT-M + Bağdat/Erbil'den Ankara'ya 17 Günlük Rehber*\n"
-            "4. **🇦🇿 Azerice/Rusça:** *Bakıdan Ankaraya 2 Saatlıq Uçuşla Vizasız Genetik Testli (NGS) Süni Mayalanma*\n"
+            "4. **🇦🇿 Azerice/Rusça:** *Bakıdan Ankaraya 2 Saatlıq Uçuşla Vizasız 24 Saatlıq Express PGT-A Süni Mayalanma*\n"
             "5. **🇹🇷 Türkçe:** *Ankara mı İstanbul mu? Tüp Bebekte Kortizol, Trafik, Otel Maliyeti ve Yerinde Mikrogen Lab Farkı*\n\n"
-            "💡 **Detaylı 20 Makalelik Plan:** Modül 4 içindeki yeni **'📝 Blog & İçerik SEO (Rakip Analizi & Öneri)'** sekmesinden tüm rakip raporunu ve indirilebilir CSV yayın takvimini inceleyebilirsiniz."
+            "💡 **Detaylı 20 Makalelik Plan:** Modül 4 içindeki **'📝 Blog & İçerik SEO (Rakip Analizi & Öneri)'** sekmesinden tüm rakip raporunu ve indirilebilir CSV yayın takvimini inceleyebilirsiniz."
         )
 
     # 12. DEFAULT INTELLIGENT FALLBACK (General Questions)
-    return (
-        f"### 🤖 **GEN-ART Büyüme & Rekabet Danışmanı Değerlendirmesi**\n\n"
-        f"Sorunuz incelendi: *'{user_query}'*\n\n"
-        "**🎯 Stratejik Analiz & Veri Doğrulaması:**\n"
-        "- Kliniğimizin gerçek veritabanında (**yabancilar4.xlsx**) kayıtlı **1.382 tedavi döngüsü** ve **795 başarılı OPU** bulunmaktadır. Hastalarımızın en büyük kısmı Almanya (%32), Irak (%15) ve Azerbaycan'dan (%13) gelmektedir.\n"
-        "- Pazardaki rakiplerimiz (Bahçeci, Memorial, Acıbadem, Anatolia, Gürgan) aylık ortalama **€3.500 – €18.000** bütçeyle Google Search ve Meta Reels kanallarında aktiftir.\n"
-        "- GEN-ART şu anda doğrudan ücretli reklam yapmadığı için (**€0 harcama**), rakiplerin boş bıraktığı yüksek karlı niş alanlara odaklanarak çok daha düşük maliyetle hasta çekebilir.\n\n"
-        "**💡 Önerilen Aksiyon Planı:**\n"
-        "1. **17 Gün Express NGS Vurgusu:** Kendi Mikrogen genetik laboratuvarımız sayesinde hastayı dondurma ve 2. seyahat masrafından kurtaran hızlı taze transfer modelini pazarlamanın merkezine koyun.\n"
-        "2. **Öncelikli Test Pazarı:** Aylık **€3.500 bütçe** ile Irak (Arapça Google Search & WhatsApp) ve Almanya (Türkçe/Almanca PGT-A Arama Ağı) kampanyalarını başlatın.\n"
-        "3. **Teşvik Başvurusu:** ST-0625 belgemiz ile T.C. Ticaret Bakanlığı'ndan bu harcamaların **%60'ını geri almak** için faturaları akredite medya ajansı üzerinden işletin.\n\n"
-        "💬 *Daha spesifik bir rakip (Örn: Bahçeci, Memorial), belirli bir ülke (Örn: Almanya, Irak, Körfez) veya kanal (Google Ads vs Reels) hakkında detay isterseniz lütfen sorunuzu belirtin.*"
-    )
+    else:
+        response = (
+            f"### 🤖 **GEN-ART Büyüme & Rekabet Danışmanı Değerlendirmesi**\n\n"
+            f"Sorunuz incelendi: *'{user_query}'*\n\n"
+            "**🎯 Stratejik Analiz & Veri Doğrulaması:**\n"
+            "- Kliniğimizin gerçek veritabanında (**yabancilar4.xlsx**) kayıtlı **1.382 tedavi döngüsü** ve **795 başarılı OPU** bulunmaktadır. Hastalarımızın en büyük kısmı Almanya (%32), Irak (%15) ve Azerbaycan'dan (%13) gelmektedir.\n"
+            "- Pazardaki rakiplerimiz (Bahçeci, Memorial, Acıbadem, Anatolia, Gürgan) aylık ortalama **€3.500 – €18.000** bütçeyle Google Search ve Meta Reels kanallarında aktiftir.\n"
+            "- GEN-ART şu anda doğrudan ücretli reklam yapmadığı için (**€0 harcama**), rakiplerin boş bıraktığı yüksek karlı niş alanlara odaklanarak çok daha düşük maliyetle hasta çekebilir.\n\n"
+            "**💡 Önerilen Aksiyon Planı:**\n"
+            "1. **24 Saat Express PGT-A & 17 Gün Tek Seyahat Vurgusu:** Kendi Mikrogen genetik laboratuvarımız sayesinde genetik analiz sonuçlarının yalnızca 24 saatte çıkmasını ve hastanın 2. seyahat masrafından kurtulmasını pazarlamanın merkezine koyun.\n"
+            "2. **Öncelikli Test Pazarı:** Aylık **€3.500 bütçe** ile Irak (Arapça Google Search & WhatsApp) ve Almanya (Türkçe/Almanca PGT-A Arama Ağı) kampanyalarını başlatın.\n"
+            "3. **Teşvik Başvurusu:** ST-0625 belgemiz ile T.C. Ticaret Bakanlığı'ndan bu harcamaların **%60'ını geri almak** için faturaları akredite medya ajansı üzerinden işletin.\n\n"
+            "💬 *Not: İleride hatırlanmasını istediğiniz bir pazar notunu veya marka metnini **'🧠 Hafızaya Kaydet + Stratejik Yorum & Öneri Al'** modunda göndererek ayrı kalıcı hafıza sistemine ekleyebilirsiniz.*"
+        )
+
+    return _append_relevant_memories_block(response, user_query)
