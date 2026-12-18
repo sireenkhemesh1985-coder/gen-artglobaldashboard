@@ -14,6 +14,7 @@ from utils.ai_advisor import generate_marketing_ai_response
 from modules.blog_seo_strategy import render_blog_seo_strategy
 from modules.video_timing_strategy import render_video_timing_strategy
 from modules.b2b_doctor_finder import render_b2b_doctor_finder
+from modules.linkedin_comment_generator import render_linkedin_comment_generator
 from modules.paid_ads_creative import render_paid_ads_creative
 
 def render_html(html_str):
@@ -34,7 +35,7 @@ def render_marketing_discovery(filtered_leads, filtered_spend):
     </div>
     """)
 
-    tab_channel, tab_segments, tab_protocols, tab_lang, tab_why_ankara, tab_b2c, tab_b2b, tab_blog_seo, tab_video_time, tab_paid_ads = st.tabs([
+    tab_channel, tab_segments, tab_protocols, tab_lang, tab_why_ankara, tab_b2c, tab_b2b, tab_blog_seo, tab_video_time, tab_paid_ads, tab_li_comment = st.tabs([
         "📢 Kanal & Kampanya Verimliliği (Attribution)",
         "🧬 Medikal Segment Analizi (Genetik, PGT, ICSI)",
         "📋 Klinik Tedavi Protokolleri (Excel)",
@@ -44,7 +45,8 @@ def render_marketing_discovery(filtered_leads, filtered_spend):
         "🏥 B2B: Kurumlar, Hastaneler, Klinikler & Doktorlar Stratejisi",
         "📝 Blog & İçerik SEO (Rakip Analizi & Öneri)",
         "🎬 Video Paylaşım Zamanları & Rakip Analizi",
-        "📣 Reklam Stratejisi & Kreatif Stüdyosu"
+        "📣 Reklam Stratejisi & Kreatif Stüdyosu",
+        "💼 LinkedIn Yorum (Comment) Öneri Üreticisi"
     ])
 
     with tab_channel:
@@ -76,6 +78,9 @@ def render_marketing_discovery(filtered_leads, filtered_spend):
 
     with tab_paid_ads:
         render_paid_ads_creative(filtered_leads, filtered_spend)
+
+    with tab_li_comment:
+        render_linkedin_comment_generator()
 
 def render_channel_performance(filtered_leads, filtered_spend):
     """Channel breakdown comparing spend, leads, consultations, and completed treatments.
