@@ -17,6 +17,8 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from utils.loss_voss_framework import render_loss_and_voss_section
+from utils.country_video_recommender import render_country_root_cause_video_studio
 
 try:
     import cv2
@@ -26,11 +28,11 @@ except ImportError:
     CV2_AVAILABLE = False
 
 
-DEFAULT_SAMPLE_SCRIPT = """0-3 sn: Bir başarısız tüp bebek denemesi size sadece para değil, gerçekte kaç aylık biyolojik zaman kaybettiriyor?
-3-10 sn: Çoğu uluslararası hasta PGT-A için dış laboratuvara bağımlı kliniklerde 2 kez uçmak ve ekstra 3.000 Euro harcamak zorunda kalıyor.
-10-22 sn: Ankara'daki GEN-ART'ta Mikrogen genetik laboratuvarı aynı binada yer alıyor. Bu sayede 17 günde tek seyahatte Express NGS taze transfer planlanabiliyor.
+DEFAULT_SAMPLE_SCRIPT = """0-3 sn: Embriyolar mikroskop altında kusursuz görünebilir; ancak Down sendromlu bir embriyo da mikroskopta tamamen sağlıklı görünür — PGT-A olmadan ne kaybediyorsunuz?
+3-10 sn: Çoğu uluslararası hasta PGT-A için dış laboratuvara bağımlı kliniklerde 2 kez uçmak, 4 hafta beklemek ve ekstra 3.000 Euro harcamak zorunda kalıyor.
+10-22 sn: Ankara'daki GEN-ART'ta Mikrogen genetik laboratuvarı aynı binada yer alıyor. Express PGT-A sonuçlarınız yalnızca 24 saat içinde hazır olur ve tek seyahatte transfer planlanır.
 22-35 sn: Üstelik tedaviye başlamadan önce mevcut raporlarınızı online olarak Prof. Dr. Volkan Baltacı ve genetik ekibine iletebilirsiniz.
-35-45 sn: Mevcut raporlarınızı bir genetik uzmanına göstermeden yeni bir denemeye başlamak planlarınızı nasıl etkiler? Detaylı ön test listesi için WhatsApp'tan yazın."""
+35-45 sn: Mevcut raporlarınızı bir genetik uzmanına göstermeden yeni bir denemeye başlamak planlarınızı nasıl etkiler? GEN-ART — Bilimin ışığında, geleceğe umutla."""
 
 
 def _render_html(html_str: str) -> None:
@@ -364,16 +366,40 @@ def _build_retention_and_edit_plan(
 
 
 def render_video_dopamine_analyzer():
+    # Safe prefill from Country Video Recommender 1-click handoff
+    if st.session_state.get("pending_dop_hook"):
+        st.session_state["dop_hook"] = st.session_state.pop("pending_dop_hook")
+    if st.session_state.get("pending_dop_script"):
+        st.session_state["dop_script"] = st.session_state.pop("pending_dop_script")
+
     _render_html("""
     <div style="margin-bottom: 14px;">
         <h2 style="color: #FFFFFF; font-size: 20px; font-weight: 700; margin: 0;">
-            🎬 Dopamine Video Retention, Drop-Off & Saniye Saniye Kurgu Analizi
+            🎬 Dopamine Video Retention, Kurgu &amp; Ülke Bazlı Video Öneri Stüdyosu
         </h2>
         <div style="font-size: 13px; color: #94A3B8; margin-top: 4px;">
-            <b>dopamine</b> skilli + izleyici tutma mühendisliği: Videonun <b>başarıp başarmayacağını</b>, izleyicinin <b>kaçıncı saniyede bıraktığını</b>, <b>zayıf yerlerin nasıl kurgulanacağını</b> ve <b>saniye saniye zoom / müzik / grafik</b> planını üretin.
+            <b>dopamine</b> skilli + izleyici tutma mühendisliği: Videonun <b>başarıp başarmayacağını</b>, <b>kaçıncı saniyede bırakıldığını</b>, <b>ülke kapasitesi &amp; geliş kök nedenine göre hazır video senaryolarını</b> ve <b>"Ne Kaybeder?" (Loss Framing)</b> kancalarını tek ekranda yönetin.
         </div>
     </div>
     """)
+
+    tab_dop_analyze, tab_dop_country, tab_dop_loss = st.tabs([
+        "🎬 1. Saniye Saniye Retention & Kurgu Analizi",
+        "🎯 2. Ülke Kapasitesi & Geliş Kök Nedenine Göre Video Önerileri (12 Pazar)",
+        "📉 3. Hasta Ne Kaybeder? (Loss Framing) & Chris Voss Kancaları"
+    ])
+
+    with tab_dop_country:
+        render_country_root_cause_video_studio(key_prefix="m12_cvr")
+
+    with tab_dop_loss:
+        render_loss_and_voss_section(channel="video", key_prefix="m12_lv")
+
+    with tab_dop_analyze:
+        _render_dopamine_core_analyzer()
+
+
+def _render_dopamine_core_analyzer():
 
     c_in, c_prev = st.columns([1.25, 0.95])
 

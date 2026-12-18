@@ -10,6 +10,12 @@ import streamlit as st
 
 LOSS_MATRIX = [
     {
+        "Kayıp Boyutu": "🔬 Mikroskop Yanılgısı & Kromozomal Kayıp (PGT-A)",
+        "Herkesin Yazdığı (Kazanç Odaklı — Sıradan)": "Sağlıklı embriyolarınızı seçip transfer ediyoruz.",
+        "GEN-ART Kayıp Çerçevesi (Ne Kaybeder?)": "Embriyolar mikroskop altında kusursuz görünebilir — örneğin Down sendromlu bir embriyo da mikroskop altında son derece sağlıklı görünür. PGT-A olmadan transfer etmek; kromozomal sorunu görememek, düşük/başarısız deneme yaşamak ve aylar kaybetmek demektir.",
+        "GEN-ART Çözümü": "GEN-ART Express PGT-A ile Yalnızca 24 Saatte Kromozomal Doğrulama — 'GEN-ART — Bilimin ışığında, geleceğe umutla.'",
+    },
+    {
         "Kayıp Boyutu": "⏳ Biyolojik Zaman & Yumurta Rezervi",
         "Herkesin Yazdığı (Kazanç Odaklı — Sıradan)": "Modern tüp bebek yöntemleriyle hayalinize ulaşın.",
         "GEN-ART Kayıp Çerçevesi (Ne Kaybeder?)": "Altta yatan genetik neden araştırılmadan yapılan her başarısız deneme sadece 1 ay değil; 6–12 aylık geri dönülmez biyolojik zaman ve rezerv kaybı demektir.",
@@ -18,8 +24,8 @@ LOSS_MATRIX = [
     {
         "Kayıp Boyutu": "✈️ Çift Seyahat, İş İzni & €3.000+ Ek Maliyet",
         "Herkesin Yazdığı (Kazanç Odaklı — Sıradan)": "Türkiye'de konforlu sağlık turizmi deneyimi sunuyoruz.",
-        "GEN-ART Kayıp Çerçevesi (Ne Kaybeder?)": "Dış laboratuvara bağımlı kliniklerde PGT-A için dondurma + 2. uçuş zorunluluğu size ekstra €3.000+ masraf, çift iş izni ve 2 ay bekleme kaybettirir.",
-        "GEN-ART Çözümü": "17 Günde Tek Seyahatte Express NGS Taze Transfer (Aynı Binada Genetik)",
+        "GEN-ART Kayıp Çerçevesi (Ne Kaybeder?)": "Dış laboratuvara bağımlı kliniklerde PGT-A sonucu 3–4 hafta sürer; embriyo dondurma + 2. uçuş zorunluluğu size ekstra €3.000+ masraf, çift iş izni ve aylar süren belirsizlik kaybettirir.",
+        "GEN-ART Çözümü": "24 Saatte Express PGT-A Sonucu & 17 Günde Tek Seyahatte Transfer (Aynı Binada Mikrogen Lab)",
     },
     {
         "Kayıp Boyutu": "🧬 Aynı Protokolü Tekrarlama Riski",
@@ -118,6 +124,11 @@ VOSS_QUESTIONS_BY_CHANNEL = {
 }
 
 GENERATOR_PRESETS = {
+    "24 Saat Express PGT-A & Mikroskop Yanılgısı (Almanya/Avrupa)": {
+        "loss": "Embriyolar mikroskop altında son derece güzel görünebilir; ancak mikroskoplar genetik yapıyı göstermez (örneğin Down sendromlu bir embriyo da mikroskop altında kusursuz görünür). PGT-A olmadan ilerlemek kromozomal risk, düşük ve geri dönülmez zaman kaybı demektir.",
+        "voss": "Mikroskop altında sağlıklı görünen ama kromozomal olarak taranmamış bir embriyoyu transfer etmek size ne kadar zaman ve umut kaybettirebilir — ve 24 saatte Express PGT-A sonucuyla nasıl emin olabilirsiniz?",
+        "cta": "GEN-ART Express PGT-A (24 saat sonuç) ile Ankara'da kişiye özel bilimsel yaklaşım için WhatsApp'tan ön değerlendirme alın. 'GEN-ART — Bilimin ışığında, geleceğe umutla.'",
+    },
     "Tekrarlayan IVF Başarısızlığı": {
         "loss": "Önceki denemelerin genetik ve embriyolojik kök nedeni analiz edilmeden aynı protokolü tekrarlamak; size sadece bütçe değil, geri döndürülemeyen 6–12 aylık biyolojik zaman ve duygusal güç kaybettirir.",
         "voss": "Mevcut raporlarınızda gözden kaçan tek bir genetik detayı görmeden yeni bir denemeye başlamak planlarınızı nasıl etkiler?",

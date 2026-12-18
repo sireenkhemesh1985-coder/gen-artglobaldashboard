@@ -14,6 +14,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from utils.components import render_kpi_card
 from utils.loss_voss_framework import render_loss_and_voss_section
+from utils.country_video_recommender import render_country_root_cause_video_studio
 
 
 def _render_html(html_str: str):
@@ -611,12 +612,13 @@ def render_video_timing_strategy():
     st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
 
     # Restored Executive Sub-Tab Order (Competitor Comparison & Charts FIRST, Connected Accounts Everywhere!)
-    sub_comp, sub_market, sub_calendar, sub_audit6, sub_rules = st.tabs([
+    sub_comp, sub_country_vid, sub_market, sub_calendar, sub_audit6, sub_rules = st.tabs([
         "🕵️ 1. Rakipler vs. GEN-ART Global (Canlı RSS & Grafik)",
-        "🌍 2. Hedef Ülke, Platform & Hesap Saatleri (Isı Haritası)",
-        "📅 3. GEN-ART Haftalık Video & İçerik Öneri Takvimi (10 Plan)",
-        "🚀 4. GEN-ART 6 Hesap Büyüme Denetimi & 30 Günlük Aksiyon",
-        "🎥 5. Medikal Video Algoritma, Hook & ST-0625 Kuralları"
+        "🎯 2. Ülke Kapasitesi & Kök Neden Video Önerileri (12 Pazar)",
+        "🌍 3. Hedef Ülke, Platform & Hesap Saatleri (Isı Haritası)",
+        "📅 4. GEN-ART Haftalık Video & İçerik Öneri Takvimi (10 Plan)",
+        "🚀 5. GEN-ART 6 Hesap Büyüme Denetimi & 30 Günlük Aksiyon",
+        "🎥 6. Ne Kaybeder? (Loss), Algoritma & ST-0625 Kuralları"
     ])
 
     # ==========================================================
@@ -735,7 +737,13 @@ def render_video_timing_strategy():
             """)
 
     # ==========================================================
-    # SUB-TAB 2: TARGET MARKET, PLATFORM & GEN-ART ACCOUNT TIMING + HEATMAP
+    # SUB-TAB 2: COUNTRY CAPACITY & ROOT-CAUSE VIDEO RECOMMENDER
+    # ==========================================================
+    with sub_country_vid:
+        render_country_root_cause_video_studio(key_prefix="m4_cvr")
+
+    # ==========================================================
+    # SUB-TAB 3: TARGET MARKET, PLATFORM & GEN-ART ACCOUNT TIMING + HEATMAP
     # ==========================================================
     with sub_market:
         mf1, mf2 = st.columns([1.3, 1])
