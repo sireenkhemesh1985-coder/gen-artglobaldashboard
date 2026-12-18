@@ -985,25 +985,26 @@ def render_video_timing_strategy():
             """)
 
     # ==========================================================
-    # SUB-TAB 5: ALGORITHM, HOOK & COMPLIANCE RULES
+    # SUB-TAB 6: LOSS FRAMING ("NE KAYBEDER?"), ALGORITHM & COMPLIANCE RULES
     # ==========================================================
     with sub_rules:
+        render_loss_and_voss_section(channel="video", key_prefix="video_lv")
+        st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
         _render_html("""
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 12.5px; line-height: 1.65;">
             <div style="background: rgba(14, 47, 59, 0.78); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 10px; padding: 16px;">
                 <div style="font-size: 14.5px; font-weight: 800; color: #00F0FF; margin-bottom: 8px;">⚡ Video Algoritması &amp; Dönüşüm Kuralları (2025-2026)</div>
-                • <b>İlk 3 Saniye Kancası (Hook):</b> "Merhaba bugün sizlere..." yerine doğrudan sorunla başlayın: <i>"Almanya'da PGT-A yaptıramıyorsanız, 2 kez uçmadan 17 günde nasıl transfer olursunuz?"</i><br/>
+                • <b>İlk 3 Saniye Kancası (Hook):</b> "Merhaba bugün sizlere..." yerine doğrudan sorunla başlayın: <i>"Embriyolar mikroskop altında kusursuz görünebilir — peki Down sendromlu bir embriyonun da mikroskopta sağlıklı göründüğünü biliyor muydunuz?"</i><br/>
                 • <b>Büyük Altyazı Zorunluluğu:</b> Tüp bebek hastalarının %75+ videoyu ilk başta sessiz izler; kontrastı yüksek gömülü altyazı (TR / DE / AR / EN) izlenme süresini %40 artırır.<br/>
                 • <b>Farklı Zaman Dilimlerini Ayırın:</b> Aynı videoyu tek seferde saat 15:41 TSİ'de atmak yerine; Almanca versiyonu 20:00 TSİ (18:00 CET), Arapça versiyonu Perşembe–Cuma 20:30 TSİ, İngilizce versiyonu 21:00 TSİ'de planlayın.<br/>
                 • <b>İlk 60 Dakika Yanıt Kuralı:</b> Video yayına girdikten sonraki ilk 1 saatte gelen yorum ve DM'lere koordinatörlerin hızlı yanıt vermesi Reels/TikTok keşfet dağıtımını 2x artırır.
             </div>
             <div style="background: rgba(14, 47, 59, 0.78); border: 1px solid rgba(245, 130, 31, 0.4); border-radius: 10px; padding: 16px;">
                 <div style="font-size: 14.5px; font-weight: 800; color: #FFA34D; margin-bottom: 8px;">⚖️ Sağlık Turizmi Video Mevzuatı (ST-0625) &amp; Üretim Verimliliği</div>
-                • <b>Bilgilendirme Odaklı Dil:</b> Hasta öncesi/sonrası karşılaştırması veya "kesin gebelik garantisi" yerine bilimsel süreç, laboratuvar standardı ve hekim açıklamasına odaklanın.<br/>
+                • <b>Bilgilendirme Odaklı Dil:</b> Hasta öncesi/sonrası karşılaştırması veya "kesin gebelik garantisi" yerine bilimsel süreç, 24 saat Express PGT-A laboratuvar standardı ve hekim açıklamasına odaklanın.<br/>
                 • <b>Yurt Dışı Hedefli Hesap/İçerik:</b> Tüm <b>GEN-ART Global</b> (IG, YT, TikTok, FB, LinkedIn) kanallarında ST-0625 Sağlık Turizmi Yetki Belgesi ibaresi ve ilgili dildeki WhatsApp koordinatör yönlendirmesi bulunmalıdır.<br/>
                 • <b>1 Çekim → 6 Kanal Kuralı:</b> Haftada 1 kez Prof. Dr. Volkan Baltacı / Dr. Ayla ile 20 dakikalık çekim yapıp bundan 1 uzun YouTube videosu + 4 dikey Reels/Shorts/TikTok kesiti + 1 LinkedIn PDF özeti + 1 genart.com.tr blog makalesi çıkarın.<br/>
                 • <b>Tutarlılık &gt; Mükemmel Dakika:</b> Algoritma düzensiz paylaşımları cezalandırır; haftada en az 3-4 sabit gün/saat rutini 60 günde organik erişimi katlar.
             </div>
         </div>
         """)
-        render_loss_and_voss_section(channel="video", key_prefix="video_lv")
