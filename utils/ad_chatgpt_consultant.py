@@ -110,6 +110,40 @@ def _render_html(html_str: str) -> None:
     st.markdown("\n".join(lines), unsafe_allow_html=True)
 
 
+def _load_env_var(var_name: str) -> str:
+    """Safely loads an API key from environment, Streamlit secrets, or gitignored local .env file."""
+    val = os.getenv(var_name, "").strip()
+    if val:
+        return val
+    try:
+        if var_name in st.secrets:
+            s_val = str(st.secrets[var_name]).strip()
+            if s_val:
+                return s_val
+    except Exception:
+        pass
+    env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+    if os.path.exists(env_path):
+        try:
+            with open(env_path, "r", encoding="utf-8") as f:
+                for raw_line in f:
+                    line = raw_line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    k, v = line.split("=", 1)
+                    if k.strip() == var_name:
+                        return v.strip().strip('"').strip("'")
+        except Exception:
+            pass
+    return ""
+
+
+def _resolve_openai_key() -> str:
+    """Returns active OpenAI API key from session override or local .env / env."""
+    sess_val = st.session_state.get("openai_user_api_key", "").strip()
+    return sess_val or _load_env_var("OPENAI_API_KEY")
+
+
 def _build_ad_system_prompt(market: str, platform: str, language: str, budget_eur: int) -> str:
     """Builds a comprehensive, GEN-ART-grounded system prompt for OpenAI ChatGPT / Gemini."""
     memories = load_ai_memories()
@@ -405,8 +439,8 @@ def render_ad_chatgpt_consultant(key_prefix: str = "adgpt") -> None:
             }
         ]
 
-    has_openai = bool(st.session_state.get("openai_user_api_key", "") or os.getenv("OPENAI_API_KEY", ""))
-    mode_badge = "🟢 Canlı OpenAI ChatGPT Bağlı" if has_openai else "⚡ GEN-ART Reklam AI Motoru + ChatGPT API Hazır"
+    has_openai = bool(_resolve_openai_key())
+    mode_badge = "🟢 Canlı OpenAI ChatGPT Bağlı (Aktif)" if has_openai else "⚡ GEN-ART Reklam AI Motoru + ChatGPT API Hazır"
 
     _render_html(f"""
     <div style="background: linear-gradient(135deg, rgba(9, 34, 43, 0.96), rgba(14, 47, 59, 0.94)); border: 2px solid #00F0FF; box-shadow: 0 5px 25px rgba(0, 240, 255, 0.2); border-radius: 14px; padding: 16px 20px; margin-bottom: 14px;">
@@ -546,9 +580,9 @@ def render_ad_chatgpt_consultant(key_prefix: str = "adgpt") -> None:
         st.session_state["ad_chatgpt_history"].append({"role": "user", "content": pending_msg})
         sys_prompt = _build_ad_system_prompt(sel_market, sel_platform, sel_lang, int(sel_budget))
 
-        openai_key = st.session_state.get("openai_user_api_key", "") or os.getenv("OPENAI_API_KEY", "")
+        openai_key = _resolve_openai_key()
         openai_model = st.session_state.get("openai_user_model", "gpt-4o-mini")
-        gemini_key = st.session_state.get("gemini_user_api_key", "") or os.getenv("GEMINI_API_KEY", "")
+        gemini_key = st.session_state.get("gemini_user_api_key", "") or _load_env_var("GEMINI_API_KEY")
 
         with st.spinner("ChatGPT Reklam Stratejisti reklamınızı yorumluyor ve yeni fikirler hazırlıyor..."):
             reply_text = None
@@ -563,7 +597,7 @@ def render_ad_chatgpt_consultant(key_prefix: str = "adgpt") -> None:
                     model_name=openai_model
                 )
                 if reply_text:
-                    engine_note = f"\n\n---\n*🤖 Yanıt Motoru: **{info}***"
+                    engine_note = f"\n\n---\n🤖 **Yanıt Motoru:** *{info}*"
                 else:
                     api_warning = f"\n\n> ⚠️ *{info} — Yerleşik GEN-ART Reklam AI Motoru ile yanıt üretildi.*"
 
@@ -571,7 +605,7 @@ def render_ad_chatgpt_consultant(key_prefix: str = "adgpt") -> None:
                 g_reply = _call_gemini_fallback(pending_msg, sys_prompt, gemini_key)
                 if g_reply:
                     reply_text = g_reply
-                    engine_note = "\n\n---\n*🤖 Yanıt Motoru: **Canlı Gemini API***"
+                    engine_note = "\n\n---\n🤖 **Yanıt Motoru:** *Canlı Gemini API*"
 
             if not reply_text:
                 reply_text = _local_critique_and_brainstorm(
@@ -582,7 +616,7 @@ def render_ad_chatgpt_consultant(key_prefix: str = "adgpt") -> None:
                     budget_eur=int(sel_budget),
                     is_ideas_only=pending_ideas_mode
                 )
-                engine_note = "\n\n---\n*🤖 Yanıt Motoru: **GEN-ART Yerleşik Reklam Yorumlayıcı & Fikir Motoru** *(Dilerseniz aşağıdan OpenAI API anahtarı girerek doğrudan canlı GPT-4o'ya geçebilirsiniz.)*"
+                engine_note = "\n\n---\n🤖 **Yanıt Motoru:** *GEN-ART Yerleşik Reklam Yorumlayıcı & Fikir Motoru (Dilerseniz aşağıdan OpenAI API anahtarı girerek doğrudan canlı GPT-4o'ya geçebilirsiniz.)*"
 
             st.session_state["ad_chatgpt_history"].append({
                 "role": "assistant",
@@ -593,13 +627,16 @@ def render_ad_chatgpt_consultant(key_prefix: str = "adgpt") -> None:
     # 5. OpenAI ChatGPT API Config + 1-Click ChatGPT.com Web Super-Prompt
     exp1, exp2 = st.columns(2)
     with exp1:
-        with st.expander("🔑 Canlı ChatGPT (OpenAI API) Bağlantısı (Opsiyonel)", expanded=False):
-            st.caption("OpenAI API anahtarınızı (`sk-...`) girerseniz bu sohbet doğrudan canlı ChatGPT (`gpt-4o-mini` veya `gpt-4o`) üzerinden çalışır.")
+        with st.expander("🔑 Canlı ChatGPT (OpenAI API) Bağlantısı", expanded=False):
+            if has_openai:
+                st.success("✅ OpenAI ChatGPT API anahtarı yerel `.env` üzerinden güvenli şekilde bağlı ve aktif! (GitHub'a gönderilmez.)")
+            else:
+                st.caption("OpenAI API anahtarınızı (`sk-...`) girerseniz bu sohbet doğrudan canlı ChatGPT (`gpt-4o-mini` veya `gpt-4o`) üzerinden çalışır.")
             k_in = st.text_input(
-                "OpenAI API Key:",
+                "OpenAI API Key (İsteğe Bağlı Değiştir):",
                 type="password",
                 value=st.session_state.get("openai_user_api_key", ""),
-                placeholder="sk-proj-...",
+                placeholder="Yerel .env anahtarı aktif (değiştirmek için yeni anahtar girin)",
                 key=f"{key_prefix}_openai_key_in"
             )
             m_in = st.selectbox(
