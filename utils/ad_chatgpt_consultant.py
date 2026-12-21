@@ -629,14 +629,14 @@ def render_ad_chatgpt_consultant(key_prefix: str = "adgpt") -> None:
     with exp1:
         with st.expander("🔑 Canlı ChatGPT (OpenAI API) Bağlantısı", expanded=False):
             if has_openai:
-                st.success("✅ OpenAI ChatGPT API anahtarı yerel `.env` üzerinden güvenli şekilde bağlı ve aktif! (GitHub'a gönderilmez.)")
+                st.success("🔒 OpenAI API anahtarı sunucu tarafında gizli olarak aktif — arayüzde, tarayıcıda ve GitHub'da kesinlikle görünmez.")
             else:
                 st.caption("OpenAI API anahtarınızı (`sk-...`) girerseniz bu sohbet doğrudan canlı ChatGPT (`gpt-4o-mini` veya `gpt-4o`) üzerinden çalışır.")
             k_in = st.text_input(
-                "OpenAI API Key (İsteğe Bağlı Değiştir):",
+                "OpenAI API Key (Gizli — Değiştirmek İçin Yeni Anahtar Girin):",
                 type="password",
-                value=st.session_state.get("openai_user_api_key", ""),
-                placeholder="Yerel .env anahtarı aktif (değiştirmek için yeni anahtar girin)",
+                value="",
+                placeholder="•••••••••••••••••••••••••••• (Gizli ve Korumalı)",
                 key=f"{key_prefix}_openai_key_in"
             )
             m_in = st.selectbox(
@@ -646,9 +646,10 @@ def render_ad_chatgpt_consultant(key_prefix: str = "adgpt") -> None:
                 key=f"{key_prefix}_openai_model_in"
             )
             if st.button("💾 ChatGPT Bağlantısını Kaydet", key=f"{key_prefix}_save_openai", use_container_width=True):
-                st.session_state["openai_user_api_key"] = k_in.strip()
+                if k_in.strip():
+                    st.session_state["openai_user_api_key"] = k_in.strip()
                 st.session_state["openai_user_model"] = m_in
-                st.success("✅ OpenAI ChatGPT API bağlantısı kaydedildi!")
+                st.success("✅ ChatGPT ayarları güvenli şekilde güncellendi!")
                 st.rerun()
 
     with exp2:
