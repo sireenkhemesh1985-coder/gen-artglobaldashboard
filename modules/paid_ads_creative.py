@@ -13,6 +13,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from utils.loss_voss_framework import render_loss_and_voss_section
+from utils.ad_chatgpt_consultant import render_ad_chatgpt_consultant
 
 FORBIDDEN_MEDICAL_TERMS = [
     "%100",
@@ -290,9 +291,10 @@ def render_paid_ads_creative(filtered_leads=None, filtered_spend=None):
     </div>
     """)
 
-    sub_strat, sub_creative, sub_audit, sub_skills = st.tabs([
+    sub_strat, sub_creative, sub_chatgpt, sub_audit, sub_skills = st.tabs([
         "🎯 Medya Stratejisi, Hipotez & Bütçe",
         "✍️ Reklam Kreatifi & Metin Stüdyosu",
+        "💬 ChatGPT Reklam Sohbeti & Yorumlayıcı",
         "🩺 Kampanya Karar Motoru (KILL / HOLD / SCALE)",
         "📚 Aktif Reklam Skilleri & Mevzuat",
     ])
@@ -591,7 +593,13 @@ def render_paid_ads_creative(filtered_leads=None, filtered_spend=None):
         render_loss_and_voss_section(channel="ads", key_prefix="ads_lv")
 
     # ------------------------------------------------------------------
-    # SUB-TAB 3: Campaign Decision Engine (KILL / HOLD / SCALE)
+    # SUB-TAB 3: Interactive ChatGPT Ad Critique & Ideas Consultant
+    # ------------------------------------------------------------------
+    with sub_chatgpt:
+        render_ad_chatgpt_consultant(key_prefix="m10_adgpt")
+
+    # ------------------------------------------------------------------
+    # SUB-TAB 4: Campaign Decision Engine (KILL / HOLD / SCALE)
     # ------------------------------------------------------------------
     with sub_audit:
         _render_html("""

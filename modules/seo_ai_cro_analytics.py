@@ -18,6 +18,7 @@ from urllib.parse import urlencode
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from utils.ad_chatgpt_consultant import render_ad_chatgpt_consultant
 
 GENART_LLMS_TXT = """# GEN-ART IVF & Reproductive Genetics Center (Ankara, Türkiye)
 > T.C. Sağlık Bakanlığı Yetkili Uluslararası Sağlık Turizmi Merkezi (Belge No: ST-0625)
@@ -342,9 +343,10 @@ def render_seo_ai_cro_analytics():
     </div>
     """)
 
-    t_seo, t_ai, t_cro, t_copy, t_ana = st.tabs([
+    t_seo, t_ai, t_ad_chat, t_cro, t_copy, t_ana = st.tabs([
         "🔍 Teknik SEO, Başlık & Hız",
         "🤖 ChatGPT & Perplexity (AI-SEO)",
+        "💬 ChatGPT Reklam Sohbeti & Fikirler",
         "🎯 Sayfa Dönüşümü (CRO)",
         "✍️ Metin & Başlık İyileştirme",
         "📊 Neyi Ölçmeliyim? (GA4 / Analytics)",
@@ -634,3 +636,9 @@ def render_seo_ai_cro_analytics():
         - **AI Trafiği Ayrı İzleme:** GA4'te `chatgpt.com`, `perplexity.ai`, `claude.ai` ve `gemini.google.com` kaynaklarını özel bir **AI Search Kanal Grubu** olarak tanımlayın.
         - **KVKK Madde 6 Hijyeni:** Hasta adı, telefon numarası, e-posta veya tıbbi tanı bilgisini **asla** URL parametresi veya GA4/Meta piksel eventi olarak göndermeyin (yalnızca anonim `lead_id` kullanın).
         """)
+
+    # ------------------------------------------------------------------
+    # TAB 3: Interactive ChatGPT Ad Strategist, Critique & Ideas Chat
+    # ------------------------------------------------------------------
+    with t_ad_chat:
+        render_ad_chatgpt_consultant(key_prefix="m13_adgpt")
