@@ -22,6 +22,14 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from utils.video_studio_tools import (
+    EDGE_VOICES,
+    build_hyperframes_html,
+    fetch_video_info_ytdlp,
+    generate_edge_tts_mp3,
+    get_tooling_status,
+    transcribe_media_whisper,
+)
 from utils.loss_voss_framework import render_loss_and_voss_section
 from utils.country_video_recommender import render_country_root_cause_video_studio
 
@@ -767,10 +775,12 @@ def render_video_dopamine_analyzer():
     </div>
     """)
 
-    tab_dop_analyze, tab_dop_country, tab_dop_loss = st.tabs([
+    tab_dop_analyze, tab_dop_country, tab_dop_loss, tab_dop_url, tab_dop_studio = st.tabs([
         "🎬 1. Video Yükle, Canlı Skor & Kurgu Analizi",
         "🎯 2. Ülke Kapasitesi & Geliş Kök Nedenine Göre Video Önerileri (12 Pazar)",
-        "📉 3. Hasta Ne Kaybeder? (Loss Framing) & Chris Voss Kancaları"
+        "📉 3. Hasta Ne Kaybeder? (Loss Framing) & Chris Voss Kancaları",
+        "🔎 4. Rakip & Kendi Video URL Analizi (yt-dlp + Whisper)",
+        "🎙️ 5. EdgeTTS Seslendirme & HyperFrames Stüdyosu",
     ])
 
     with tab_dop_country:
@@ -781,6 +791,12 @@ def render_video_dopamine_analyzer():
 
     with tab_dop_analyze:
         _render_dopamine_core_analyzer()
+
+    with tab_dop_url:
+        _render_competitor_url_and_whisper_tab()
+
+    with tab_dop_studio:
+        _render_edgetts_and_hyperframes_tab()
 
 
 def _render_dopamine_core_analyzer():
@@ -1147,3 +1163,197 @@ def _render_dopamine_core_analyzer():
         </div>
     </div>
     """)
+
+
+def _render_competitor_url_and_whisper_tab():
+    _render_html("""
+    <div class="section-card">
+        <div class="section-header">
+            <span>🔎 Rakip &amp; Kendi Videolarınızı URL ile Çekip Analiz Edin (yt-dlp + FFmpeg + Whisper)</span>
+            <span class="tag">Agent Reach • yt-dlp • Whisper</span>
+        </div>
+        <div style="font-size: 13px; color: #CBD5E1; line-height: 1.6;">
+            YouTube, Instagram Reels veya TikTok linkini yapıştırın; <b>yt-dlp</b> ile gerçek izlenme, beğeni, yorum, süre ve altyazı bilgilerini çekip <b>GEN-ART karşı hamlesini</b> çıkarın. İsterseniz video/ses dosyası yükleyip <b>FFmpeg + Whisper</b> ile saniye bazlı transkript alın.
+        </div>
+    </div>
+    """)
+
+    u1, u2 = st.columns([3.0, 1.0])
+    vid_url = u1.text_input(
+        "Rakip veya Kendi Video URL'niz (YouTube, Shorts, Reels, TikTok)",
+        placeholder="https://www.youtube.com/watch?v=... veya https://www.youtube.com/shorts/...",
+        key="ytdlp_target_url",
+    )
+    fetch_btn = u2.button("📥 Video Verisini Çek (yt-dlp)", type="primary", use_container_width=True)
+
+    if fetch_btn:
+        if not vid_url.strip():
+            st.warning("Lütfen geçerli bir video URL'si girin.")
+        else:
+            with st.spinner("yt-dlp ile video metrikleri ve altyazı izleri çekiliyor..."):
+                st.session_state["last_ytdlp_info"] = fetch_video_info_ytdlp(vid_url)
+
+    info = st.session_state.get("last_ytdlp_info")
+    if info:
+        if info.get("ok"):
+            st.success(f"Video verisi alındı: **{info['title']}** ({info['uploader']} • {info['platform']})")
+            m1, m2, m3, m4, m5 = st.columns(5)
+            m1.metric("👁️ İzlenme", f"{info['views']:,}")
+            m2.metric("👍 Beğeni", f"{info['likes']:,}", delta=f"%{info['like_rate']}")
+            m3.metric("💬 Yorum", f"{info['comments']:,}", delta=f"%{info['comment_rate']}")
+            m4.metric("⏱️ Süre", f"{info['duration_sec']} sn")
+            m5.metric("📝 Altyazı Dili", f"{len(info['subtitles_langs']) + len(info['auto_captions_langs'])} kanal")
+
+            c_img, c_diag = st.columns([0.9, 1.5])
+            with c_img:
+                if info.get("thumbnail"):
+                    st.image(info["thumbnail"], use_container_width=True)
+            with c_diag:
+                dur = info["duration_sec"]
+                eng_note = (
+                    "🟢 Güçlü beğeni etkileşimi (%3+)"
+                    if info["like_rate"] >= 3.0
+                    else "🟡 Ortalama / geliştirilebilir etkileşim"
+                )
+                pacing_note = (
+                    "Kısa/Reels formatına uygun (≤60 sn)"
+                    if dur <= 60
+                    else "Uzun format — ilk 15 sn'de yüksek drop-off riski; GEN-ART bunu 45 sn dikey özetle geçebilir."
+                )
+                st.markdown(f"**Etkileşim Teşhisi:** {eng_note}")
+                st.markdown(f"**Format & Tempo:** {pacing_note}")
+                st.markdown(
+                    "**GEN-ART Karşı Hamle Önerisi:** Bu videonun konusunu **'GEN-ART'ta Olmazsa Ne Kaybeder?' (2. uçuş + €3.000+ maliyet + biyolojik zaman)** açısıyla 35–45 sn dikey videoya çevirip sonuna **Chris Voss Calibrated Question** ekleyin."
+                )
+                if info.get("description"):
+                    with st.expander("📄 Video Açıklaması", expanded=False):
+                        st.write(info["description"])
+        else:
+            st.error(f"Video bilgisi çekilemedi: {info.get('error')}")
+
+    st.markdown("---")
+    st.markdown("#### 🎙️ Video / Ses Dosyasını Metne Çevir (FFmpeg + Faster-Whisper)")
+    w_file = st.file_uploader(
+        "Transkript çıkarılacak video veya ses dosyası (.mp4, .mov, .mp3, .wav, .m4a)",
+        type=["mp4", "mov", "mp3", "wav", "m4a", "webm"],
+        key="whisper_upload",
+    )
+    w_model = st.selectbox("Whisper Model Boyutu (CPU Hızı)", ["tiny", "base"], index=0, key="whisper_model_size")
+    if st.button("🗣️ Sesi Metne Çevir (Whisper)", key="run_whisper_btn"):
+        if w_file is None:
+            st.warning("Önce bir video veya ses dosyası yükleyin.")
+        else:
+            suffix = os.path.splitext(w_file.name)[1] or ".mp4"
+            tmp_media = None
+            try:
+                with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+                    tmp.write(w_file.read())
+                    tmp_media = tmp.name
+                with st.spinner("FFmpeg + Faster-Whisper transkripsiyon yapıyor (ilk çalışmada model indirilebilir)..."):
+                    transcript, err = transcribe_media_whisper(tmp_media, model_size=w_model)
+                if err:
+                    st.error(f"Transkripsiyon hatası: {err}")
+                else:
+                    st.success("Transkripsiyon tamamlandı!")
+                    st.text_area("Zaman Damgalı Transkript", value=transcript, height=220, key="whisper_result_box")
+            finally:
+                if tmp_media and os.path.exists(tmp_media):
+                    try:
+                        os.remove(tmp_media)
+                    except OSError:
+                        pass
+
+
+def _render_edgetts_and_hyperframes_tab():
+    status = get_tooling_status()
+    _render_html("""
+    <div class="section-card">
+        <div class="section-header">
+            <span>🎙️ EdgeTTS Çok Dilli Seslendirme &amp; HyperFrames Video Üretim Stüdyosu</span>
+            <span class="tag">EdgeTTS • HyperFrames • FFmpeg</span>
+        </div>
+        <div style="font-size: 13px; color: #CBD5E1; line-height: 1.6;">
+            Video senaryonuzu <b>TR, EN, DE, AR, RU</b> dillerinde doğal yapay zeka sesiyle anında <b>MP3</b> olarak seslendirin ve <b>HyperFrames (HTML-to-Video)</b> 9:16 dikey şablonunu indirip kurgu/render sürecini hızlandırın.
+        </div>
+    </div>
+    """)
+
+    # Live Tooling Status Badges
+    st_cols = st.columns(5)
+    st_cols[0].metric("yt-dlp", "✅ Aktif" if status["yt-dlp"] else "⚠️ Yok")
+    st_cols[1].metric("EdgeTTS", "✅ Aktif" if status["edge-tts"] else "⚠️ Yok")
+    st_cols[2].metric("FFmpeg", "✅ Aktif" if status["ffmpeg"] else "⚠️ Yok")
+    st_cols[3].metric("Whisper", "✅ Yerel Aktif" if status["faster-whisper"] else "ℹ️ Sadece Yerel")
+    st_cols[4].metric("HyperFrames", "✅ Skill Kurulu" if status["hyperframes_skills"] else "ℹ️ Şablon Hazır")
+
+    c_tts, c_hf = st.columns([1.05, 1.05])
+
+    with c_tts:
+        st.markdown("#### 🔊 1. Çok Dilli Neural Seslendirme (EdgeTTS)")
+        voice_label = st.selectbox("Ses & Dil Seçimi", list(EDGE_VOICES.keys()), key="edgetts_voice")
+        rate_pct = st.slider("Konuşma Hızı (%)", min_value=-15, max_value=25, value=5, step=5, key="edgetts_rate")
+        tts_text = st.text_area(
+            "Seslendirilecek Video Metni",
+            value=(
+                "Bir başarısız tüp bebek denemesi size sadece bütçe değil, kaç aylık biyolojik zaman kaybettiriyor? "
+                "Ankara'daki GEN-ART'ta aynı binadaki Mikrogen genetik laboratuvarı sayesinde 17 günde tek seyahatte Express NGS planlanabiliyor. "
+                "Mevcut raporlarınızı göstermeden yeni bir denemeye başlamak planlarınızı nasıl etkiler?"
+            ),
+            height=140,
+            key="edgetts_text",
+        )
+        if st.button("🎙️ MP3 Seslendirme Üret (EdgeTTS)", type="primary", use_container_width=True):
+            with st.spinner("EdgeTTS neural seslendirme üretiyor..."):
+                audio_bytes, err = generate_edge_tts_mp3(
+                    text=tts_text, voice=EDGE_VOICES[voice_label], rate_pct=rate_pct
+                )
+            if err:
+                st.error(f"Seslendirme hatası: {err}")
+            elif audio_bytes:
+                st.session_state["last_edgetts_mp3"] = audio_bytes
+                st.success("MP3 seslendirme hazır!")
+
+        if st.session_state.get("last_edgetts_mp3"):
+            st.audio(st.session_state["last_edgetts_mp3"], format="audio/mp3")
+            st.download_button(
+                "📥 Seslendirmeyi MP3 Olarak İndir",
+                data=st.session_state["last_edgetts_mp3"],
+                file_name="genart_edgetts_voiceover.mp3",
+                mime="audio/mpeg",
+            )
+
+    with c_hf:
+        st.markdown("#### 🎬 2. HyperFrames 9:16 Video Kompozisyonu Üretici")
+        hf_hook = st.text_input(
+            "Hook (0–3 sn)",
+            value="PGT-A için neden 2 kez uçup €3.000+ ekstra harcayasınız?",
+            key="hf_hook",
+        )
+        hf_loss = st.text_input(
+            "Kayıp Çerçevesi (Ne Kaybeder?)",
+            value="Dış laboratuvara bağımlı kliniklerde 2. uçuş, çift iş izni ve 2 ay bekleme kaybı.",
+            key="hf_loss",
+        )
+        hf_sol = st.text_input(
+            "GEN-ART Farkı",
+            value="Aynı binada Mikrogen Genetik Lab • 17 Günde Express NGS Taze Transfer (ST-0625)",
+            key="hf_sol",
+        )
+        hf_cta = st.text_input(
+            "Chris Voss Kapanış Sorusu",
+            value="Mevcut raporlarınızı göstermeden yeni denemeye başlamak planlarınızı nasıl etkiler?",
+            key="hf_cta",
+        )
+        hf_dur = st.slider("Kompozisyon Süresi (sn)", min_value=10, max_value=45, value=15, step=5, key="hf_dur")
+
+        hf_html = build_hyperframes_html(hf_hook, hf_loss, hf_sol, hf_cta, duration_sec=hf_dur)
+        st.download_button(
+            "📥 HyperFrames index.html İndir (npx hyperframes render için)",
+            data=hf_html.encode("utf-8"),
+            file_name="index.html",
+            mime="text/html",
+            use_container_width=True,
+        )
+        st.caption(
+            "Yerelde MP4 render almak için: `npx hyperframes preview` veya `npx hyperframes render` (Node.js v26 + FFmpeg hazır)."
+        )
