@@ -13,6 +13,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from utils.loss_voss_framework import render_loss_and_voss_section
+from utils.b2b_copy_framework import render_b2b_copy_framework_studio
 from utils.ad_chatgpt_consultant import render_ad_chatgpt_consultant
 
 FORBIDDEN_MEDICAL_TERMS = [
@@ -291,13 +292,17 @@ def render_paid_ads_creative(filtered_leads=None, filtered_spend=None):
     </div>
     """)
 
-    sub_strat, sub_creative, sub_chatgpt, sub_audit, sub_skills = st.tabs([
+    sub_strat, sub_creative, sub_b2b_fw, sub_chatgpt, sub_audit, sub_skills = st.tabs([
         "🎯 Medya Stratejisi, Hipotez & Bütçe",
         "✍️ Reklam Kreatifi & Metin Stüdyosu",
+        "🏆 AIDA+PAS+BAB+4Ps (B2B MedTech Studio)",
         "💬 ChatGPT Reklam Sohbeti & Yorumlayıcı",
         "🩺 Kampanya Karar Motoru (KILL / HOLD / SCALE)",
         "📚 Aktif Reklam Skilleri & Mevzuat",
     ])
+
+    with sub_b2b_fw:
+        render_b2b_copy_framework_studio()
 
     # ------------------------------------------------------------------
     # SUB-TAB 1: Paid Media Strategy, 5-Part Hypothesis & Budget Split
